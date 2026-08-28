@@ -62,7 +62,7 @@ export default function AdminTable<T extends Record<string, unknown>>({
             placeholder={searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="px-3 py-2 border border-border rounded-lg bg-white dark:bg-gray-800 text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary text-sm flex-1"
+            className="px-3 py-2 min-h-11 border border-border rounded-lg bg-white dark:bg-gray-800 text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary text-sm flex-1"
           />
         )}
         {filters?.map((filter) => (
@@ -75,7 +75,7 @@ export default function AdminTable<T extends Record<string, unknown>>({
                 [filter.key]: e.target.value,
               }))
             }
-            className="px-3 py-2 border border-border rounded-lg bg-white dark:bg-gray-800 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            className="px-3 py-2 min-h-11 border border-border rounded-lg bg-white dark:bg-gray-800 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="">{filter.label}</option>
             {filter.options.map((opt) => (

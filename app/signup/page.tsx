@@ -95,24 +95,24 @@ export default function SignupPage() {
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-foreground">Criar Conta</h1>
-            <p className="text-muted-foreground mt-2">
-              Comece sua jornada no inglês hoje.
+          <div className="text-center mb-8 animate-fade-in">
+            <h1 className="text-3xl font-extrabold text-foreground">Criar Conta</h1>
+            <p className="text-lg text-muted-foreground mt-2">
+              É grátis e rápido. Vamos nessa?
             </p>
           </div>
 
-          <Card className="border-0 shadow-sm">
+          <Card className="border-0 shadow-sm animate-slide-up">
             <CardContent className="p-6">
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 {errors.submit && (
-                  <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg">
+                  <div className="p-4 bg-destructive/10 text-destructive text-base rounded-xl font-medium">
                     {errors.submit}
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="name">Nome</Label>
+                  <Label htmlFor="name" className="text-base font-bold">Como você se chama?</Label>
                   <Input
                     id="name"
                     type="text"
@@ -120,15 +120,15 @@ export default function SignupPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     autoComplete="name"
-                    className="h-11"
+                    className="h-12 text-base"
                   />
                   {errors.name && (
-                    <p className="text-sm text-destructive">{errors.name}</p>
+                    <p className="text-base text-destructive">{errors.name}</p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email" className="text-base font-bold">Email</Label>
                   <Input
                     id="email"
                     type="email"
@@ -136,15 +136,15 @@ export default function SignupPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     autoComplete="email"
-                    className="h-11"
+                    className="h-12 text-base"
                   />
                   {errors.email && (
-                    <p className="text-sm text-destructive">{errors.email}</p>
+                    <p className="text-base text-destructive">{errors.email}</p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="password">Senha</Label>
+                  <Label htmlFor="password" className="text-base font-bold">Crie uma senha</Label>
                   <Input
                     id="password"
                     type="password"
@@ -152,15 +152,15 @@ export default function SignupPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="new-password"
-                    className="h-11"
+                    className="h-12 text-base"
                   />
                   {errors.password && (
-                    <p className="text-sm text-destructive">{errors.password}</p>
+                    <p className="text-base text-destructive">{errors.password}</p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirmar Senha</Label>
+                  <Label htmlFor="confirmPassword" className="text-base font-bold">Confirma a senha</Label>
                   <Input
                     id="confirmPassword"
                     type="password"
@@ -168,10 +168,10 @@ export default function SignupPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     autoComplete="new-password"
-                    className="h-11"
+                    className="h-12 text-base"
                   />
                   {errors.confirmPassword && (
-                    <p className="text-sm text-destructive">
+                    <p className="text-base text-destructive">
                       {errors.confirmPassword}
                     </p>
                   )}
@@ -179,11 +179,11 @@ export default function SignupPage() {
 
                 <Button
                   type="submit"
-                  className="w-full h-11"
+                  className="w-full h-12 text-lg font-bold duolingo-btn"
                   disabled={loading}
                 >
                   {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    <Loader2 className="h-5 w-5 animate-spin mr-2" />
                   ) : null}
                   Criar Conta
                 </Button>
@@ -191,11 +191,11 @@ export default function SignupPage() {
             </CardContent>
           </Card>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
+          <p className="text-center text-base text-muted-foreground mt-6">
             Já tem uma conta?{" "}
             <Link
               href="/login"
-              className="text-primary font-medium hover:underline"
+              className="text-primary font-bold hover:underline"
             >
               Entrar
             </Link>

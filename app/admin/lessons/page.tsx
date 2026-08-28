@@ -73,10 +73,10 @@ export default function AdminLessonsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <h1 className="text-2xl font-bold text-foreground">Gerenciar Lições</h1>
-        <Link href="/admin/lessons/new">
-          <Button>+ Nova Lição</Button>
+        <Link href="/admin/lessons/new" className="w-full sm:w-auto">
+          <Button className="min-h-11 w-full sm:w-auto">+ Nova Lição</Button>
         </Link>
       </div>
 
@@ -121,19 +121,19 @@ export default function AdminLessonsPage() {
             <div className="flex items-center gap-2 justify-end">
               <button
                 onClick={() => handleTogglePublish(item as unknown as Lesson)}
-                className="text-xs text-primary hover:underline"
+                className="text-xs text-primary hover:underline min-h-11 min-w-11 flex items-center justify-center"
               >
                 {String(item.published) === "true" ? "Despublicar" : "Publicar"}
               </button>
               <Link
                 href={`/admin/lessons/${String(item.id)}/edit`}
-                className="text-xs text-muted hover:underline"
+                className="text-xs text-muted hover:underline min-h-11 min-w-11 flex items-center justify-center"
               >
                 Editar
               </Link>
               <button
                 onClick={() => setDeleteId(String(item.id))}
-                className="text-xs text-danger hover:underline"
+                className="text-xs text-danger hover:underline min-h-11 min-w-11 flex items-center justify-center"
               >
                 Excluir
               </button>
@@ -152,11 +152,11 @@ export default function AdminLessonsPage() {
             Tem certeza que deseja excluir esta lição? Esta ação não pode ser
             desfeita.
           </p>
-          <div className="flex gap-3 justify-end">
-            <Button variant="ghost" onClick={() => setDeleteId(null)}>
+          <div className="flex flex-col sm:flex-row gap-3 justify-end">
+            <Button variant="ghost" onClick={() => setDeleteId(null)} className="min-h-11 w-full sm:w-auto">
               Cancelar
             </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+            <Button variant="destructive" onClick={handleDelete} disabled={deleting} className="min-h-11 w-full sm:w-auto">
               {deleting ? "Excluindo..." : "Excluir"}
             </Button>
           </div>

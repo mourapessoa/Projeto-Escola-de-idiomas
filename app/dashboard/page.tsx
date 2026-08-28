@@ -97,101 +97,101 @@ export default function DashboardPage() {
       <Navbar />
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         {/* Greeting */}
-        <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-            Olá, {profile?.name || "Estudante"} 👋
+        <div className="mb-8 animate-fade-in">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
+            E aí, {profile?.name || "Estudante"}! 👋
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Continue sua jornada no inglês.
+          <p className="text-lg text-muted-foreground mt-1">
+            Vamos continuar sua jornada no inglês?
           </p>
         </div>
 
         {/* Gamification Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <Card className="border-0 shadow-sm">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-slide-up">
+          <Card className="border-0 shadow-sm duolingo-card">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary-light flex items-center justify-center">
-                <Flame className="h-5 w-5 text-primary" />
+              <div className="w-12 h-12 rounded-xl bg-primary-light flex items-center justify-center">
+                <Flame className="h-6 w-6 text-primary fire-effect" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">7</p>
-                <p className="text-xs text-muted-foreground">Sequência</p>
+                <p className="text-3xl font-extrabold text-foreground">7</p>
+                <p className="text-sm font-medium text-muted-foreground">Sequência</p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm">
+          <Card className="border-0 shadow-sm duolingo-card">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-accent-light flex items-center justify-center">
-                <Star className="h-5 w-5 text-accent-foreground" />
+              <div className="w-12 h-12 rounded-xl bg-accent-light flex items-center justify-center">
+                <Star className="h-6 w-6 text-accent-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">240</p>
-                <p className="text-xs text-muted-foreground">XP Total</p>
+                <p className="text-3xl font-extrabold text-foreground">240</p>
+                <p className="text-sm font-medium text-muted-foreground">XP Total</p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm">
+          <Card className="border-0 shadow-sm duolingo-card">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-success-light flex items-center justify-center">
-                <Trophy className="h-5 w-5 text-success" />
+              <div className="w-12 h-12 rounded-xl bg-success-light flex items-center justify-center">
+                <Trophy className="h-6 w-6 text-success" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">
+                <p className="text-3xl font-extrabold text-foreground">
                   {completedCount}
                 </p>
-                <p className="text-xs text-muted-foreground">Concluídas</p>
+                <p className="text-sm font-medium text-muted-foreground">Concluídas</p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm">
+          <Card className="border-0 shadow-sm duolingo-card">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
-                <BookOpen className="h-5 w-5 text-muted-foreground" />
+              <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
+                <BookOpen className="h-6 w-6 text-muted-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">
+                <p className="text-3xl font-extrabold text-foreground">
                   {totalCount}
                 </p>
-                <p className="text-xs text-muted-foreground">Disponíveis</p>
+                <p className="text-sm font-medium text-muted-foreground">Disponíveis</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Progress */}
-        <Card className="border-0 shadow-sm mb-8">
+        <Card className="border-0 shadow-sm mb-8 animate-slide-up-delay-1">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-foreground">
-                Progresso Geral
+              <h2 className="text-lg font-bold text-foreground">
+                Seu progresso
               </h2>
-              <span className="text-sm font-bold text-primary">
+              <span className="text-lg font-extrabold text-primary">
                 {percentage}%
               </span>
             </div>
-            <Progress value={percentage} className="h-2" />
+            <Progress value={percentage} className="h-3 progress-glow" />
           </CardContent>
         </Card>
 
         {/* Lessons */}
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold text-foreground mb-4">
-            Lições Disponíveis
+        <div className="mb-6 animate-slide-up-delay-2">
+          <h2 className="text-2xl font-extrabold text-foreground mb-4">
+            O que estudar hoje?
           </h2>
         </div>
 
         {lessons.length === 0 ? (
           <Card className="border-0 shadow-sm">
             <CardContent className="p-12 text-center">
-              <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Nenhuma lição disponível
+              <BookOpen className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-2xl font-bold text-foreground mb-2">
+                Nenhuma lição ainda
               </h3>
-              <p className="text-sm text-muted-foreground">
-                As lições estão sendo preparadas. Volte em breve!
+              <p className="text-lg text-muted-foreground">
+                As lições estão a caminho. Volta daqui a pouco!
               </p>
             </CardContent>
           </Card>
@@ -204,7 +204,7 @@ export default function DashboardPage() {
 
               return (
                 <Link key={lesson.id} href={`/lessons/${lesson.id}`}>
-                  <Card className="border-0 shadow-sm hover:shadow-md transition-all cursor-pointer group h-full">
+                  <Card className="border-0 shadow-sm duolingo-card h-full">
                     <CardContent className="p-5">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2">
@@ -219,45 +219,45 @@ export default function DashboardPage() {
                           </Badge>
                         </div>
                         {isCompleted && (
-                          <Badge className="bg-success-light text-success">
+                          <Badge className="bg-success-light text-success badge-shine">
                             ✓
                           </Badge>
                         )}
                       </div>
 
-                      <h3 className="text-base font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">
+                      <h3 className="text-lg font-bold text-foreground mb-1">
                         {lesson.title}
                       </h3>
 
                       {lesson.description && (
-                        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                        <p className="text-base text-muted-foreground mb-3 line-clamp-2">
                           {lesson.description}
                         </p>
                       )}
 
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-                        <Clock className="h-3 w-3" />
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                        <Clock className="h-4 w-4" />
                         <span>{lesson.duration}min</span>
                       </div>
 
                       {p && !isCompleted && (
                         <div className="space-y-1">
-                          <div className="flex justify-between text-xs">
+                          <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">
                               Progresso
                             </span>
-                            <span className="font-medium text-foreground">
+                            <span className="font-bold text-foreground">
                               {progressValue}%
                             </span>
                           </div>
-                          <Progress value={progressValue} className="h-1.5" />
+                          <Progress value={progressValue} className="h-2" />
                         </div>
                       )}
 
                       <div className="flex items-center justify-end mt-3">
-                        <span className="text-xs text-primary font-medium flex items-center gap-1 group-hover:gap-2 transition-all">
+                        <span className="text-sm text-primary font-bold flex items-center gap-1 group-hover:gap-2 transition-all">
                           {isCompleted ? "Revisar" : "Continuar"}
-                          <ArrowRight className="h-3 w-3" />
+                          <ArrowRight className="h-4 w-4" />
                         </span>
                       </div>
                     </CardContent>

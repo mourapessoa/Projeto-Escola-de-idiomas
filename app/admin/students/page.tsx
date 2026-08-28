@@ -124,9 +124,9 @@ export default function AdminStudentsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <h1 className="text-2xl font-bold text-foreground">Gerenciar Alunos</h1>
-        <Button onClick={() => setShowCreateModal(true)}>+ Novo Aluno</Button>
+        <Button onClick={() => setShowCreateModal(true)} className="min-h-11 w-full sm:w-auto">+ Novo Aluno</Button>
       </div>
 
       {loading ? (
@@ -145,7 +145,7 @@ export default function AdminStudentsPage() {
             <div className="flex items-center gap-2 justify-end">
               <button
                 onClick={() => setDeleteId(String(item.id))}
-                className="text-xs text-danger hover:underline"
+                className="text-xs text-danger hover:underline min-h-11 min-w-11 flex items-center justify-center"
               >
                 Excluir
               </button>
@@ -201,7 +201,7 @@ export default function AdminStudentsPage() {
               placeholder="Mínimo 6 caracteres"
             />
 
-            <div className="flex gap-3 justify-end">
+            <div className="flex flex-col sm:flex-row gap-3 justify-end">
               <Button
                 type="button"
                 variant="ghost"
@@ -209,10 +209,11 @@ export default function AdminStudentsPage() {
                   setShowCreateModal(false);
                   setErrors({});
                 }}
+                className="min-h-11 w-full sm:w-auto"
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={creating}>
+              <Button type="submit" disabled={creating} className="min-h-11 w-full sm:w-auto">
                 {creating ? "Criando..." : "Criar Aluno"}
               </Button>
             </div>
@@ -229,11 +230,11 @@ export default function AdminStudentsPage() {
             Tem certeza que deseja excluir este aluno? Esta ação não pode ser
             desfeita.
           </p>
-          <div className="flex gap-3 justify-end">
-            <Button variant="ghost" onClick={() => setDeleteId(null)}>
+          <div className="flex flex-col sm:flex-row gap-3 justify-end">
+            <Button variant="ghost" onClick={() => setDeleteId(null)} className="min-h-11 w-full sm:w-auto">
               Cancelar
             </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+            <Button variant="destructive" onClick={handleDelete} disabled={deleting} className="min-h-11 w-full sm:w-auto">
               {deleting ? "Excluindo..." : "Excluir"}
             </Button>
           </div>

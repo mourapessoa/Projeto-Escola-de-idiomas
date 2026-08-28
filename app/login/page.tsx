@@ -61,24 +61,24 @@ export default function LoginPage() {
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-foreground">Entrar</h1>
-            <p className="text-muted-foreground mt-2">
-              Acesse sua conta para continuar aprendendo.
+          <div className="text-center mb-8 animate-fade-in">
+            <h1 className="text-3xl font-extrabold text-foreground">Entrar</h1>
+            <p className="text-lg text-muted-foreground mt-2">
+              Bem-vindo de volta! Vamos continuar?
             </p>
           </div>
 
-          <Card className="border-0 shadow-sm">
+          <Card className="border-0 shadow-sm animate-slide-up">
             <CardContent className="p-6">
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 {error && (
-                  <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg">
+                  <div className="p-4 bg-destructive/10 text-destructive text-base rounded-xl font-medium">
                     {error}
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email" className="text-base font-bold">Email</Label>
                   <Input
                     id="email"
                     type="email"
@@ -86,12 +86,12 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     autoComplete="email"
-                    className="h-11"
+                    className="h-12 text-base"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="password">Senha</Label>
+                  <Label htmlFor="password" className="text-base font-bold">Senha</Label>
                   <Input
                     id="password"
                     type="password"
@@ -99,17 +99,17 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="current-password"
-                    className="h-11"
+                    className="h-12 text-base"
                   />
                 </div>
 
                 <Button
                   type="submit"
-                  className="w-full h-11"
+                  className="w-full h-12 text-lg font-bold duolingo-btn"
                   disabled={loading}
                 >
                   {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    <Loader2 className="h-5 w-5 animate-spin mr-2" />
                   ) : null}
                   Entrar
                 </Button>
@@ -117,13 +117,13 @@ export default function LoginPage() {
             </CardContent>
           </Card>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            Não tem uma conta?{" "}
+          <p className="text-center text-base text-muted-foreground mt-6">
+            Ainda não tem conta?{" "}
             <Link
               href="/signup"
-              className="text-primary font-medium hover:underline"
+              className="text-primary font-bold hover:underline"
             >
-              Cadastre-se
+              Cria uma agora
             </Link>
           </p>
         </div>

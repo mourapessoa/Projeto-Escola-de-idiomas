@@ -185,7 +185,7 @@ export default function LessonPage() {
         </div>
 
         {/* Action */}
-        <div className="flex items-center justify-between bg-white dark:bg-gray-900 rounded-xl border border-border p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-900 rounded-xl border border-border p-6 shadow-sm">
           <div>
             {isCompleted ? (
               <p className="text-success font-medium">
@@ -200,6 +200,7 @@ export default function LessonPage() {
               onClick={handleComplete}
               disabled={completing}
               size="lg"
+              className="min-h-12 w-full sm:w-auto"
             >
               {completing ? "Salvando..." : "Marcar como Concluída"}
             </Button>
