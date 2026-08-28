@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import Spinner from "@/components/ui/spinner";
 import Link from "next/link";
 import type { Lesson, Profile } from "@/types/database";
+import { UserPlus } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -85,12 +86,21 @@ export default function AdminDashboardPage() {
         <h2 className="text-lg font-semibold text-foreground">
           Lições Recentes
         </h2>
-        <Link
-          href="/admin/lessons/new"
-          className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors"
-        >
-          + Nova Lição
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/admin/users"
+            className="inline-flex items-center px-4 py-2 text-sm font-medium text-primary bg-primary-light rounded-lg hover:bg-primary/10 transition-colors"
+          >
+            <UserPlus className="h-4 w-4 mr-1.5" />
+            Gerenciar Usuários
+          </Link>
+          <Link
+            href="/admin/lessons/new"
+            className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors"
+          >
+            + Nova Lição
+          </Link>
+        </div>
       </div>
 
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-border shadow-sm">

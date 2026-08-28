@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
+  { href: "/admin/users", label: "Usuários", icon: "🔑" },
   { href: "/admin/students", label: "Alunos", icon: "👥" },
   { href: "/admin/lessons", label: "Lições", icon: "📖" },
   { href: "/admin/lessons/new", label: "Nova Lição", icon: "➕" },
