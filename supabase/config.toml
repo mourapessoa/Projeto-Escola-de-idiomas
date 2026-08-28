@@ -1,0 +1,11 @@
+project_id = "english-course"
+
+[auth]
+enabled = true
+site_url = "https://localhost:3000"
+additional_redirect_urls = ["https://localhost:3000"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
