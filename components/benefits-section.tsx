@@ -11,27 +11,35 @@ gsap.registerPlugin(ScrollTrigger);
 const benefits = [
   {
     icon: BookOpen,
-    title: "Lições que pegam leve",
+    title: "Aprenda no seu ritmo",
     description:
-      "Conteúdo direto ao ponto, com exemplos que você usa no dia a dia. Sem enrolação.",
+      "Lições de 15 minutos que cabem na sua rotina. Estude no metrô, no intervalo, antes de dormir.",
+    stat: "15 min",
+    statLabel: "por lição",
   },
   {
     icon: TrendingUp,
     title: "Veja sua evolução",
     description:
-      "Acompanhe quanto você já aprendeu e bata seus recordes toda semana.",
+      "XP, sequências e badges te mantêm motivado. Cada lição concluída é uma vitória.",
+    stat: "3x",
+    statLabel: "mais rápido",
   },
   {
     icon: Trophy,
     title: "Do zero ao fluente",
     description:
       "Trilhas organizadas por nível. Você escolhe o ritmo, a gente cuida do caminho.",
+    stat: "50+",
+    statLabel: "lições",
   },
   {
     icon: MessageCircle,
     title: "Fala na hora H",
     description:
       "Pratique situações reais: pedir café, viajar, fazer amizade. O inglês que importa.",
+    stat: "92%",
+    statLabel: "aprovam",
   },
 ];
 
@@ -96,9 +104,13 @@ export default function BenefitsSection() {
                   <h3 className="text-xl font-bold text-foreground mb-2">
                     {benefit.title}
                   </h3>
-                  <p className="text-base text-muted-foreground leading-relaxed">
+                  <p className="text-base text-muted-foreground leading-relaxed mb-4">
                     {benefit.description}
                   </p>
+                  <div className="inline-flex items-center gap-1.5 bg-primary-light text-primary px-3 py-1 rounded-full text-sm font-bold">
+                    <span>{benefit.stat}</span>
+                    <span className="text-xs font-medium opacity-80">{benefit.statLabel}</span>
+                  </div>
                 </CardContent>
               </Card>
             </div>
