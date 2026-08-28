@@ -3,8 +3,13 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import AdminTable from "@/components/admin-table";
-import Button from "@/components/ui/button";
-import Modal from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import Link from "next/link";
 import type { Lesson } from "@/types/database";
 
@@ -138,24 +143,25 @@ export default function AdminLessonsPage() {
         />
       )}
 
-      <Modal
-        open={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        title="Confirmar exclusão"
-      >
-        <p className="text-muted mb-6">
-          Tem certeza que deseja excluir esta lição? Esta ação não pode ser
-          desfeita.
-        </p>
-        <div className="flex gap-3 justify-end">
-          <Button variant="ghost" onClick={() => setDeleteId(null)}>
-            Cancelar
-          </Button>
-          <Button variant="danger" onClick={handleDelete} loading={deleting}>
-            Excluir
-          </Button>
-        </div>
-      </Modal>
+      <Dialog open={!!deleteId} onOpenChange={(open) => { if (!open) setDeleteId(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar exclusão</DialogTitle>
+          </DialogHeader>
+          <p className="text-muted mb-6">
+            Tem certeza que deseja excluir esta lição? Esta ação não pode ser
+            desfeita.
+          </p>
+          <div className="flex gap-3 justify-end">
+            <Button variant="ghost" onClick={() => setDeleteId(null)}>
+              Cancelar
+            </Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+              {deleting ? "Excluindo..." : "Excluir"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

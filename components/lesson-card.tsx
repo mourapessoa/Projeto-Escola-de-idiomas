@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Badge from "@/components/ui/badge";
-import ProgressBar from "@/components/ui/progress-bar";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { formatDuration } from "@/lib/utils";
 import type { Lesson, LessonProgress } from "@/types/database";
 
@@ -17,9 +17,15 @@ export default function LessonCard({ lesson, progress }: LessonCardProps) {
     : "not_started";
 
   const statusLabels = {
-    not_started: { label: "Não iniciada", variant: "default" as const },
-    in_progress: { label: "Em progresso", variant: "warning" as const },
-    completed: { label: "Concluída", variant: "success" as const },
+    not_started: { label: "Não iniciada", variant: "secondary" as const },
+    in_progress: { label: "Em progresso", variant: "outline" as const },
+    completed: { label: "Concluída", variant: "default" as const },
+  };
+
+  const statusColors = {
+    not_started: "",
+    in_progress: "bg-warning-light text-warning",
+    completed: "bg-success-light text-success",
   };
 
   const levelLabels = {
@@ -29,9 +35,15 @@ export default function LessonCard({ lesson, progress }: LessonCardProps) {
   };
 
   const levelVariants = {
-    beginner: "accent" as const,
-    intermediate: "info" as const,
-    advanced: "warning" as const,
+    beginner: "secondary" as const,
+    intermediate: "outline" as const,
+    advanced: "outline" as const,
+  };
+
+  const levelColors = {
+    beginner: "bg-accent-light text-accent-foreground",
+    intermediate: "bg-primary-light text-primary",
+    advanced: "bg-warning-light text-warning",
   };
 
   return (
@@ -42,9 +54,9 @@ export default function LessonCard({ lesson, progress }: LessonCardProps) {
             <span className="text-sm font-bold text-primary">
               #{lesson.order}
             </span>
-            <Badge variant={levelVariants[lesson.level]}>{levelLabels[lesson.level]}</Badge>
+            <Badge variant={levelVariants[lesson.level]} className={levelColors[lesson.level]}>{levelLabels[lesson.level]}</Badge>
           </div>
-          <Badge variant={statusLabels[status].variant}>
+          <Badge variant={statusLabels[status].variant} className={statusColors[status]}>
             {statusLabels[status].label}
           </Badge>
         </div>
@@ -64,11 +76,13 @@ export default function LessonCard({ lesson, progress }: LessonCardProps) {
         </div>
 
         {progress && (
-          <ProgressBar
-            value={progress.progress}
-            size="sm"
-            showLabel
-          />
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="text-muted">Progresso</span>
+              <span className="font-medium text-foreground">{progress.progress}%</span>
+            </div>
+            <Progress value={progress.progress} className="h-1.5" />
+          </div>
         )}
       </div>
     </Link>

@@ -3,9 +3,14 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import AdminTable from "@/components/admin-table";
-import Button from "@/components/ui/button";
-import Modal from "@/components/ui/modal";
-import Input from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { InputField } from "@/components/ui/input-field";
 import type { Profile } from "@/types/database";
 
 export default function AdminStudentsPage() {
@@ -150,86 +155,90 @@ export default function AdminStudentsPage() {
         />
       )}
 
-      <Modal
-        open={showCreateModal}
-        onClose={() => {
+      <Dialog open={showCreateModal} onOpenChange={(open) => {
+        if (!open) {
           setShowCreateModal(false);
           setErrors({});
-        }}
-        title="Adicionar Aluno"
-      >
-        <form onSubmit={handleCreate} className="space-y-4">
-          {errors.submit && (
-            <div className="p-3 bg-danger-light text-danger text-sm rounded-lg">
-              {errors.submit}
+        }
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Adicionar Aluno</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-4">
+            {errors.submit && (
+              <div className="p-3 bg-danger-light text-danger text-sm rounded-lg">
+                {errors.submit}
+              </div>
+            )}
+
+            <InputField
+              id="newName"
+              label="Nome"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              error={errors.name}
+              placeholder="Nome do aluno"
+            />
+
+            <InputField
+              id="newEmail"
+              label="Email"
+              type="email"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              error={errors.email}
+              placeholder="aluno@email.com"
+            />
+
+            <InputField
+              id="newPassword"
+              label="Senha"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              error={errors.password}
+              placeholder="Mínimo 6 caracteres"
+            />
+
+            <div className="flex gap-3 justify-end">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setErrors({});
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={creating}>
+                {creating ? "Criando..." : "Criar Aluno"}
+              </Button>
             </div>
-          )}
+          </form>
+        </DialogContent>
+      </Dialog>
 
-          <Input
-            id="newName"
-            label="Nome"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            error={errors.name}
-            placeholder="Nome do aluno"
-          />
-
-          <Input
-            id="newEmail"
-            label="Email"
-            type="email"
-            value={newEmail}
-            onChange={(e) => setNewEmail(e.target.value)}
-            error={errors.email}
-            placeholder="aluno@email.com"
-          />
-
-          <Input
-            id="newPassword"
-            label="Senha"
-            type="password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            error={errors.password}
-            placeholder="Mínimo 6 caracteres"
-          />
-
+      <Dialog open={!!deleteId} onOpenChange={(open) => { if (!open) setDeleteId(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar exclusão</DialogTitle>
+          </DialogHeader>
+          <p className="text-muted mb-6">
+            Tem certeza que deseja excluir este aluno? Esta ação não pode ser
+            desfeita.
+          </p>
           <div className="flex gap-3 justify-end">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setShowCreateModal(false);
-                setErrors({});
-              }}
-            >
+            <Button variant="ghost" onClick={() => setDeleteId(null)}>
               Cancelar
             </Button>
-            <Button type="submit" loading={creating}>
-              Criar Aluno
+            <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+              {deleting ? "Excluindo..." : "Excluir"}
             </Button>
           </div>
-        </form>
-      </Modal>
-
-      <Modal
-        open={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        title="Confirmar exclusão"
-      >
-        <p className="text-muted mb-6">
-          Tem certeza que deseja excluir este aluno? Esta ação não pode ser
-          desfeita.
-        </p>
-        <div className="flex gap-3 justify-end">
-          <Button variant="ghost" onClick={() => setDeleteId(null)}>
-            Cancelar
-          </Button>
-          <Button variant="danger" onClick={handleDelete} loading={deleting}>
-            Excluir
-          </Button>
-        </div>
-      </Modal>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

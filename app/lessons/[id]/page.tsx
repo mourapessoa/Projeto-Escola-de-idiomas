@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/providers";
 import Navbar from "@/components/layout/navbar";
 import LessonContentRenderer from "@/components/lesson-content";
-import Button from "@/components/ui/button";
-import Badge from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import Spinner from "@/components/ui/spinner";
 import { formatDuration } from "@/lib/utils";
 import type { Lesson, LessonProgress } from "@/types/database";
@@ -132,9 +132,15 @@ export default function LessonPage() {
   };
 
   const levelVariants = {
-    beginner: "accent" as const,
-    intermediate: "info" as const,
-    advanced: "warning" as const,
+    beginner: "secondary" as const,
+    intermediate: "outline" as const,
+    advanced: "outline" as const,
+  };
+
+  const levelColors = {
+    beginner: "bg-accent-light text-accent-foreground",
+    intermediate: "bg-primary-light text-primary",
+    advanced: "bg-warning-light text-warning",
   };
 
   const isCompleted = progress?.completed ?? false;
@@ -159,11 +165,11 @@ export default function LessonPage() {
             <span className="text-sm font-bold text-primary">
               #{lesson.order}
             </span>
-            <Badge variant={levelVariants[lesson.level]}>{levelLabels[lesson.level]}</Badge>
+            <Badge variant={levelVariants[lesson.level]} className={levelColors[lesson.level]}>{levelLabels[lesson.level]}</Badge>
             <span className="text-sm text-muted">
               ⏱ {formatDuration(lesson.duration)}
             </span>
-            {isCompleted && <Badge variant="success">Concluída ✓</Badge>}
+            {isCompleted && <Badge variant="default" className="bg-success-light text-success">Concluída ✓</Badge>}
           </div>
           <h1 className="text-3xl font-bold text-foreground mb-2">
             {lesson.title}
@@ -192,10 +198,10 @@ export default function LessonPage() {
           {!isCompleted && (
             <Button
               onClick={handleComplete}
-              loading={completing}
+              disabled={completing}
               size="lg"
             >
-              Marcar como Concluída
+              {completing ? "Salvando..." : "Marcar como Concluída"}
             </Button>
           )}
         </div>

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import Input from "@/components/ui/input";
-import Button from "@/components/ui/button";
+import { InputField } from "@/components/ui/input-field";
+import { Button } from "@/components/ui/button";
 import { slugify } from "@/lib/utils";
 import type { LessonLevel } from "@/types/database";
 
@@ -103,7 +103,7 @@ export default function NewLessonPage() {
           </div>
         )}
 
-        <Input
+        <InputField
           id="title"
           label="Título"
           value={title}
@@ -112,7 +112,7 @@ export default function NewLessonPage() {
           placeholder="Ex: Introduzindo-se"
         />
 
-        <Input
+        <InputField
           id="slug"
           label="Slug"
           value={slug}
@@ -158,7 +158,7 @@ export default function NewLessonPage() {
             </select>
           </div>
 
-          <Input
+          <InputField
             id="duration"
             label="Duração (min)"
             type="number"
@@ -169,7 +169,7 @@ export default function NewLessonPage() {
           />
         </div>
 
-        <Input
+        <InputField
           id="order"
           label="Ordem"
           type="number"
@@ -212,8 +212,8 @@ export default function NewLessonPage() {
         </div>
 
         <div className="flex gap-3">
-          <Button type="submit" loading={loading}>
-            Criar Lição
+          <Button type="submit" disabled={loading}>
+            {loading ? "Criando..." : "Criar Lição"}
           </Button>
           <Button
             type="button"

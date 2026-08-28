@@ -4,8 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import Input from "@/components/ui/input";
-import Button from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Globe, Loader2 } from "lucide-react";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -84,10 +87,8 @@ export default function SignupPage() {
       <header className="border-b border-border bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center">
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl">🌍</span>
-            <span className="text-xl font-bold text-foreground">
-              Nações
-            </span>
+            <Globe className="h-6 w-6 text-primary" />
+            <span className="text-xl font-bold text-foreground">Nações</span>
           </Link>
         </div>
       </header>
@@ -95,78 +96,102 @@ export default function SignupPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-foreground">
-              Criar Conta
-            </h1>
-            <p className="text-muted mt-2">
+            <h1 className="text-2xl font-bold text-foreground">Criar Conta</h1>
+            <p className="text-muted-foreground mt-2">
               Comece sua jornada no inglês hoje.
             </p>
           </div>
 
-          <div className="bg-white rounded-xl border border-border p-6 shadow-sm">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {errors.submit && (
-                <div className="p-3 bg-danger-light text-danger text-sm rounded-lg">
-                  {errors.submit}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-6">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {errors.submit && (
+                  <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg">
+                    {errors.submit}
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nome</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="Seu nome"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                    className="h-11"
+                  />
+                  {errors.name && (
+                    <p className="text-sm text-destructive">{errors.name}</p>
+                  )}
                 </div>
-              )}
 
-              <Input
-                id="name"
-                label="Nome"
-                type="text"
-                placeholder="Seu nome"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                error={errors.name}
-                autoComplete="name"
-              />
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="seu@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                    className="h-11"
+                  />
+                  {errors.email && (
+                    <p className="text-sm text-destructive">{errors.email}</p>
+                  )}
+                </div>
 
-              <Input
-                id="email"
-                label="Email"
-                type="email"
-                placeholder="seu@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                error={errors.email}
-                autoComplete="email"
-              />
+                <div className="space-y-2">
+                  <Label htmlFor="password">Senha</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Mínimo 6 caracteres"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    className="h-11"
+                  />
+                  {errors.password && (
+                    <p className="text-sm text-destructive">{errors.password}</p>
+                  )}
+                </div>
 
-              <Input
-                id="password"
-                label="Senha"
-                type="password"
-                placeholder="Mínimo 6 caracteres"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                error={errors.password}
-                autoComplete="new-password"
-              />
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirmar Senha</Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder="Repita a senha"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    className="h-11"
+                  />
+                  {errors.confirmPassword && (
+                    <p className="text-sm text-destructive">
+                      {errors.confirmPassword}
+                    </p>
+                  )}
+                </div>
 
-              <Input
-                id="confirmPassword"
-                label="Confirmar Senha"
-                type="password"
-                placeholder="Repita a senha"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                error={errors.confirmPassword}
-                autoComplete="new-password"
-              />
+                <Button
+                  type="submit"
+                  className="w-full h-11"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  ) : null}
+                  Criar Conta
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
 
-              <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                loading={loading}
-              >
-                Criar Conta
-              </Button>
-            </form>
-          </div>
-
-          <p className="text-center text-sm text-muted mt-6">
+          <p className="text-center text-sm text-muted-foreground mt-6">
             Já tem uma conta?{" "}
             <Link
               href="/login"

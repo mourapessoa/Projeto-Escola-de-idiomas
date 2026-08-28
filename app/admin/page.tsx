@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import Card from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import Spinner from "@/components/ui/spinner";
 import Link from "next/link";
 import type { Lesson, Profile } from "@/types/database";
@@ -56,28 +56,28 @@ export default function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <Card>
-          <div className="text-center">
+          <CardContent className="text-center">
             <p className="text-3xl font-bold text-primary">{totalStudents}</p>
             <p className="text-sm text-muted mt-1">Total de Alunos</p>
-          </div>
+          </CardContent>
         </Card>
         <Card>
-          <div className="text-center">
+          <CardContent className="text-center">
             <p className="text-3xl font-bold text-accent">{totalLessons}</p>
             <p className="text-sm text-muted mt-1">Total de Lições</p>
-          </div>
+          </CardContent>
         </Card>
         <Card>
-          <div className="text-center">
+          <CardContent className="text-center">
             <p className="text-3xl font-bold text-success">{published}</p>
             <p className="text-sm text-muted mt-1">Publicadas</p>
-          </div>
+          </CardContent>
         </Card>
         <Card>
-          <div className="text-center">
+          <CardContent className="text-center">
             <p className="text-3xl font-bold text-warning">{drafts}</p>
             <p className="text-sm text-muted mt-1">Rascunhos</p>
-          </div>
+          </CardContent>
         </Card>
       </div>
 

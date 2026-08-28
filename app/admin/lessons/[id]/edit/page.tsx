@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import Input from "@/components/ui/input";
-import Button from "@/components/ui/button";
+import { InputField } from "@/components/ui/input-field";
+import { Button } from "@/components/ui/button";
 import Spinner from "@/components/ui/spinner";
 import type { Lesson, LessonLevel } from "@/types/database";
 
@@ -131,7 +131,7 @@ export default function EditLessonPage() {
           </div>
         )}
 
-        <Input
+        <InputField
           id="title"
           label="Título"
           value={title}
@@ -139,7 +139,7 @@ export default function EditLessonPage() {
           error={errors.title}
         />
 
-        <Input
+        <InputField
           id="slug"
           label="Slug"
           value={slug}
@@ -183,7 +183,7 @@ export default function EditLessonPage() {
             </select>
           </div>
 
-          <Input
+          <InputField
             id="duration"
             label="Duração (min)"
             type="number"
@@ -194,7 +194,7 @@ export default function EditLessonPage() {
           />
         </div>
 
-        <Input
+        <InputField
           id="order"
           label="Ordem"
           type="number"
@@ -236,8 +236,8 @@ export default function EditLessonPage() {
         </div>
 
         <div className="flex gap-3">
-          <Button type="submit" loading={saving}>
-            Salvar Alterações
+          <Button type="submit" disabled={saving}>
+            {saving ? "Salvando..." : "Salvar Alterações"}
           </Button>
           <Button
             type="button"
