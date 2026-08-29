@@ -8,85 +8,70 @@ gsap.registerPlugin(ScrollTrigger);
 
 const steps = [
   {
-    step: "01",
-    title: "Cria sua conta",
-    description: "Rápido e grátis. Leva 30 segundos, prometemos.",
+    number: "1",
+    title: "Crie sua conta",
+    description: "Leva 30 segundos. Sem cartão de crédito.",
   },
   {
-    step: "02",
-    title: "Escolhe sua lição",
-    description: "Navegue pelas lições e escolha o que mais te anima.",
+    number: "2",
+    title: "Escolha seu nível",
+    description: "Teste rápido que descobre onde você está.",
   },
   {
-    step: "03",
-    title: "Evangue e ganha XP",
-    description: "Estude, pratique e suba de nível. Sim, é viciante.",
+    number: "3",
+    title: "Estude 15 minutos",
+    description: "Lições curtas que cabem na sua rotina.",
+  },
+  {
+    number: "4",
+    title: "Acompanhe o progresso",
+    description: "Veja sua evolução no dashboard.",
   },
 ];
 
 export default function StepsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const stepsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
-      stepsRef.current.forEach((step, i) => {
-        if (!step) return;
-
-        gsap.fromTo(
-          step,
-          {
-            opacity: 0,
-            y: 50,
-            scale: 0.8,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.8,
-            delay: i * 0.2,
-            ease: "elastic.out(1, 0.75)",
-            scrollTrigger: {
-              trigger: step,
-              start: "top 85%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
+      gsap.from(".step-item", {
+        opacity: 0,
+        x: -20,
+        stagger: 0.12,
+        duration: 0.5,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ref.current, start: "top 80%" },
       });
-    }, sectionRef);
-
+    }, ref);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-20 sm:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-14">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-3">
-            Como funciona?
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-surface">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground">
+            Como funciona
           </h2>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Três passos e você já está no controle.
+          <p className="mt-3 text-base text-muted">
+            Quatro passos simples para começar.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {steps.map((step, i) => (
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {steps.map((s) => (
             <div
-              key={step.step}
-              ref={(el) => { stepsRef.current[i] = el; }}
-              className="text-center"
+              key={s.number}
+              className="step-item bg-background border border-border rounded-2xl p-6 text-center"
             >
-              <div className="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center text-2xl font-extrabold mx-auto mb-5 shadow-lg shadow-primary/30">
-                {step.step}
+              <div className="inline-flex h-12 w-12 rounded-full bg-primary text-white items-center justify-center text-lg font-bold mb-4">
+                {s.number}
               </div>
-              <h3 className="text-xl font-bold text-foreground mb-2">
-                {step.title}
-              </h3>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                {step.description}
-              </p>
+              <h3 className="text-base font-bold text-foreground">{s.title}</h3>
+              <p className="mt-1 text-sm text-muted">{s.description}</p>
             </div>
           ))}
         </div>

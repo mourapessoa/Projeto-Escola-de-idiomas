@@ -3,116 +3,92 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BookOpen, TrendingUp, Trophy, MessageCircle } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Clock, Brain, Zap, BarChart3 } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const benefits = [
   {
-    icon: BookOpen,
-    title: "Aprenda no seu ritmo",
-    description:
-      "Lições de 15 minutos que cabem na sua rotina. Estude no metrô, no intervalo, antes de dormir.",
-    stat: "15 min",
-    statLabel: "por lição",
+    icon: Clock,
+    title: "15 minutos por dia",
+    description: "Lições rápidas que cabem na sua rotina. Metrô, pausa no trabalho, antes de dormir.",
+    stat: "93%",
+    statLabel: "dos alunos mantêm a rotina",
   },
   {
-    icon: TrendingUp,
-    title: "Veja sua evolução",
-    description:
-      "XP, sequências e badges te mantêm motivado. Cada lição concluída é uma vitória.",
+    icon: Brain,
+    title: "Repetição espaçada",
+    description: "Sistema que adapta as revisões ao seu ritmo. Você esquece menos e aprende mais.",
     stat: "3x",
-    statLabel: "mais rápido",
+    statLabel: "mais retenção",
   },
   {
-    icon: Trophy,
-    title: "Do zero ao fluente",
-    description:
-      "Trilhas organizadas por nível. Você escolhe o ritmo, a gente cuida do caminho.",
-    stat: "50+",
-    statLabel: "lições",
+    icon: Zap,
+    title: "Vocabulário do dia a dia",
+    description: "Aprenda o inglês que as pessoas realmente usam, não o de livro didático.",
+    stat: "2.000+",
+    statLabel: "palavras essenciais",
   },
   {
-    icon: MessageCircle,
-    title: "Fala na hora H",
-    description:
-      "Pratique situações reais: pedir café, viajar, fazer amizade. O inglês que importa.",
-    stat: "92%",
-    statLabel: "aprovam",
+    icon: BarChart3,
+    title: "Acompanhe seu progresso",
+    description: "Veja exatamente onde você está e o que falta para dominar cada nível.",
+    stat: "100%",
+    statLabel: "visível no dashboard",
   },
 ];
 
 export default function BenefitsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
-      cardsRef.current.forEach((card, i) => {
-        if (!card) return;
-
-        gsap.fromTo(
-          card,
-          {
-            opacity: 0,
-            y: 60,
-            scale: 0.9,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.7,
-            delay: i * 0.15,
-            ease: "back.out(1.4)",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
+      gsap.from(".benefit-item", {
+        opacity: 0,
+        y: 24,
+        stagger: 0.1,
+        duration: 0.5,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ref.current, start: "top 80%" },
       });
-    }, sectionRef);
-
+    }, ref);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-20 sm:py-24 bg-surface">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-14">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-3">
-            Por que a galera ama a Nações?
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground">
+            Por que funciona
           </h2>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Pensamos em tudo pra você não desistir no meio caminho.
+          <p className="mt-3 text-base text-muted">
+            Método comprovado que milhares de alunos já usaram.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {benefits.map((benefit, i) => (
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {benefits.map((b) => (
             <div
-              key={benefit.title}
-              ref={(el) => { cardsRef.current[i] = el; }}
+              key={b.title}
+              className="benefit-item bg-surface border border-border rounded-2xl p-6 hover:border-primary/30 transition-colors"
             >
-              <Card className="border-0 shadow-sm duolingo-card h-full">
-                <CardContent className="p-6 text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-primary-light flex items-center justify-center mx-auto mb-4">
-                    <benefit.icon className="h-7 w-7 text-primary" />
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 h-11 w-11 rounded-xl bg-primary-light flex items-center justify-center">
+                  <b.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-base font-bold text-foreground">{b.title}</h3>
+                  <p className="mt-1 text-sm text-muted leading-relaxed">{b.description}</p>
+                  <div className="mt-3 flex items-baseline gap-1.5">
+                    <span className="text-xl font-extrabold text-primary">{b.stat}</span>
+                    <span className="text-xs text-muted">{b.statLabel}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-foreground mb-2">
-                    {benefit.title}
-                  </h3>
-                  <p className="text-base text-muted-foreground leading-relaxed mb-4">
-                    {benefit.description}
-                  </p>
-                  <div className="inline-flex items-center gap-1.5 bg-primary-light text-primary px-3 py-1 rounded-full text-sm font-bold">
-                    <span>{benefit.stat}</span>
-                    <span className="text-xs font-medium opacity-80">{benefit.statLabel}</span>
-                  </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
           ))}
         </div>

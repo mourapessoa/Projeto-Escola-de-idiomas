@@ -1,190 +1,132 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Check, Heart, Zap, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import { Check, ArrowRight } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const plans = [
   {
     name: "Grátis",
-    price: "R$ 0",
-    period: "/mês",
-    description: "Pra começar sua jornada",
-    icon: Zap,
-    features: [
-      "5 lições básicas",
-      "Progresso ilimitado",
-      "Vocabulário essencial",
-      "Suporte por email",
-    ],
+    price: "0",
+    period: "pra sempre",
+    description: "Comece sem compromisso.",
+    features: ["5 lições por nível", "Vocabulário básico", "Exercícios interativos"],
     cta: "Começar Grátis",
-    variant: "outline" as const,
-    popular: false,
+    highlighted: false,
   },
   {
     name: "Premium",
-    price: "R$ 29",
+    price: "49",
     period: "/mês",
-    description: "O mais popular entre nossos alunos",
-    icon: Crown,
-    features: [
-      "Todas as lições (50+)",
-      "Exercícios avançados",
-      "Conversação prática",
-      "Vocabulário ilimitado",
-      "Suporte prioritário",
-      "Certificado de conclusão",
-    ],
+    description: "Para quem leva a sério.",
+    features: ["Licoes ilimitadas", "Todos os níveis", "Vocabulário avançado", "Download offline", "Suporte prioritário"],
     cta: "Começar Premium",
-    variant: "default" as const,
-    popular: true,
+    highlighted: true,
+    badge: "Mais popular",
+  },
+  {
+    name: "Anual",
+    price: "39",
+    period: "/mês",
+    description: "Economize 2 meses.",
+    features: ["Tudo do Premium", "Economia de R$ 98", "Acesso antecipado", "Bônus exclusivos"],
+    cta: "Escolher Anual",
+    highlighted: false,
+    badge: "Melhor preço",
   },
 ];
 
 export default function PricingSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
-      cardsRef.current.forEach((card, i) => {
-        if (!card) return;
-
-        gsap.fromTo(
-          card,
-          {
-            opacity: 0,
-            y: 50,
-            scale: 0.95,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.7,
-            delay: i * 0.2,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
+      gsap.from(".pricing-card", {
+        opacity: 0,
+        y: 24,
+        stagger: 0.1,
+        duration: 0.5,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ref.current, start: "top 80%" },
       });
-    }, sectionRef);
-
+    }, ref);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-20 sm:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-14">
-          <Badge className="bg-accent-light text-accent-foreground border-0 mb-4 px-3 py-1 text-sm font-semibold">
-            Oferta por tempo limitado
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-3">
-            Planos que cabem no seu bolso
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-surface">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground">
+            Planos
           </h2>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Comece grátis. Evolua quando quiser. Cancele quando quiser.
+          <p className="mt-3 text-base text-muted">
+            Comece grátis. Cancele quando quiser.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-          {plans.map((plan, i) => (
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {plans.map((plan) => (
             <div
               key={plan.name}
-              ref={(el) => { cardsRef.current[i] = el; }}
+              className={`pricing-card relative border rounded-2xl p-6 flex flex-col ${
+                plan.highlighted
+                  ? "border-primary bg-background ring-1 ring-primary/30"
+                  : "border-border bg-background"
+              }`}
             >
-              <Card
-                className={
-                  plan.popular
-                    ? "border-2 border-primary shadow-lg relative duolingo-card h-full"
-                    : "border-0 shadow-sm duolingo-card h-full"
-                }
-              >
-                {plan.popular && (
-                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white badge-shine">
-                    <Heart className="h-3 w-3 mr-1 inline" />
-                    Mais escolhido
-                  </Badge>
-                )}
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${plan.popular ? 'bg-primary-light' : 'bg-muted'}`}>
-                      <plan.icon className={`h-5 w-5 ${plan.popular ? 'text-primary' : 'text-muted-foreground'}`} />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-foreground">
-                        {plan.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        {plan.description}
-                      </p>
-                    </div>
-                  </div>
+              {plan.badge && (
+                <Badge
+                  variant={plan.highlighted ? "default" : "secondary"}
+                  className="absolute -top-3 left-6 text-[11px] font-semibold px-3 py-0.5 bg-primary text-white border-0"
+                >
+                  {plan.badge}
+                </Badge>
+              )}
 
-                  <div className="mb-5">
-                    <span className="text-4xl font-extrabold text-foreground">
-                      {plan.price}
-                    </span>
-                    <span className="text-lg text-muted-foreground">
-                      {plan.period}
-                    </span>
-                  </div>
+              <div>
+                <h3 className="text-base font-bold text-foreground">{plan.name}</h3>
+                <p className="text-xs text-muted mt-0.5">{plan.description}</p>
+              </div>
 
-                  <ul className="space-y-3 mb-6">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-base">
-                        <Check className="h-5 w-5 text-success flex-shrink-0" />
-                        <span className="text-foreground">{f}</span>
-                      </li>
-                    ))}
-                  </ul>
+              <div className="mt-4 flex items-baseline gap-1">
+                <span className="text-4xl font-extrabold text-foreground">R${plan.price}</span>
+                <span className="text-sm text-muted">{plan.period}</span>
+              </div>
 
-                  <Link href="/signup" className="block">
-                    <Button
-                      variant={plan.variant}
-                      className={`w-full py-6 text-lg font-bold duolingo-btn ${plan.popular ? 'shadow-lg shadow-primary/25' : ''}`}
-                      size="lg"
-                    >
-                      {plan.cta}
-                    </Button>
-                  </Link>
+              <ul className="mt-5 space-y-3 flex-1">
+                {plan.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-sm text-foreground">
+                    <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
 
-                  {plan.popular && (
-                    <p className="text-center text-sm text-muted-foreground mt-3">
-                      <strong className="text-foreground">2.500+</strong> alunos já escolheram o Premium
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
+              <Link href="/signup" className="mt-6">
+                <Button
+                  variant={plan.highlighted ? "default" : "outline"}
+                  className={`w-full h-12 text-sm font-bold ${
+                    plan.highlighted
+                      ? "bg-primary hover:bg-primary-hover text-white"
+                      : "border-border text-foreground hover:bg-surface"
+                  }`}
+                >
+                  {plan.cta}
+                  <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                </Button>
+              </Link>
             </div>
           ))}
-        </div>
-
-        {/* Trust signals */}
-        <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-success" />
-            <span>Cancele quando quiser</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-success" />
-            <span>Sem cartão de crédito</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-success" />
-            <span>Garantia de 7 dias</span>
-          </div>
         </div>
       </div>
     </section>

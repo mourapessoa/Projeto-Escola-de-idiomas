@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { Globe, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Globe, ArrowRight } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -16,118 +15,77 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const supabase = createClient();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
-
-    if (!email || !password) {
-      setError("Preencha todos os campos.");
+    const { error: authError } = await createClient().auth.signInWithPassword({ email, password });
+    if (authError) {
+      setError("Email ou senha incorretos. Tenta de novo.");
       setLoading(false);
       return;
     }
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      setError(
-        error.message === "Invalid login credentials"
-          ? "Email ou senha incorretos."
-          : "Erro ao fazer login. Tente novamente."
-      );
-      setLoading(false);
-      return;
-    }
-
     router.push("/dashboard");
-    router.refresh();
-  };
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface">
-      <header className="border-b border-border bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center">
-          <Link href="/" className="flex items-center gap-2">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-primary-light mb-4">
             <Globe className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold text-foreground">Nações</span>
-          </Link>
-        </div>
-      </header>
-
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8 animate-fade-in">
-            <h1 className="text-3xl font-extrabold text-foreground">Entrar</h1>
-            <p className="text-lg text-muted-foreground mt-2">
-              Bem-vindo de volta! Vamos continuar?
-            </p>
           </div>
-
-          <Card className="border-0 shadow-sm animate-slide-up">
-            <CardContent className="p-6">
-              <form onSubmit={handleSubmit} className="space-y-5">
-                {error && (
-                  <div className="p-4 bg-destructive/10 text-destructive text-base rounded-xl font-medium">
-                    {error}
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="text-base font-bold">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="seu@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoComplete="email"
-                    className="h-12 text-base"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-base font-bold">Senha</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="current-password"
-                    className="h-12 text-base"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full h-12 text-lg font-bold duolingo-btn"
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                  ) : null}
-                  Entrar
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          <p className="text-center text-base text-muted-foreground mt-6">
-            Ainda não tem conta?{" "}
-            <Link
-              href="/signup"
-              className="text-primary font-bold hover:underline"
-            >
-              Cria uma agora
-            </Link>
+          <h1 className="text-2xl font-extrabold text-foreground">Entrar</h1>
+          <p className="mt-1 text-sm text-muted">
+            Bem-vindo de volta! Vamos continuar?
           </p>
         </div>
-      </main>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <Label htmlFor="email" className="text-sm font-semibold text-foreground">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="seu@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="mt-1.5 h-12 text-base bg-surface border-border"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="password" className="text-sm font-semibold text-foreground">Senha</Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="Sua senha"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="mt-1.5 h-12 text-base bg-surface border-border"
+            />
+          </div>
+
+          {error && (
+            <p className="text-sm text-danger">{error}</p>
+          )}
+
+          <Button type="submit" disabled={loading} className="w-full h-12 text-base font-bold bg-primary hover:bg-primary-hover">
+            {loading ? "Entrando..." : "Entrar"}
+            {!loading && <ArrowRight className="h-4 w-4 ml-2" />}
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-muted">
+          Ainda não tem conta?{" "}
+          <Link href="/signup" className="font-semibold text-primary hover:underline">
+            Cria uma agora
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

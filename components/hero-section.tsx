@@ -1,185 +1,139 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Rocket, Users, Clock, Star } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Flame, Star, Trophy } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const buttonsRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
-  const blobLeftRef = useRef<HTMLDivElement>(null);
-  const blobRightRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      gsap.set([badgeRef.current, titleRef.current, subtitleRef.current, buttonsRef.current, statsRef.current], {
-        opacity: 0,
-        y: 40,
-      });
-      gsap.set([blobLeftRef.current, blobRightRef.current], {
-        scale: 0,
-        opacity: 0,
-      });
-
-      tl.to(blobLeftRef.current, {
-        scale: 1,
-        opacity: 1,
-        duration: 1.2,
-        ease: "elastic.out(1, 0.5)",
-      }, 0);
-
-      tl.to(blobRightRef.current, {
-        scale: 1,
-        opacity: 1,
-        duration: 1.4,
-        ease: "elastic.out(1, 0.5)",
-      }, 0.1);
-
-      tl.to(badgeRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.6,
-        ease: "back.out(1.7)",
-      }, 0.2);
-
-      tl.to(titleRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: "power4.out",
-      }, 0.4);
-
-      tl.to(subtitleRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-      }, 0.7);
-
-      tl.to(buttonsRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.6,
-        ease: "back.out(1.4)",
-      }, 0.9);
-
-      tl.to(statsRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.6,
-      }, 1.1);
-
-      gsap.to(blobLeftRef.current, {
-        y: -15,
-        x: 10,
-        duration: 3,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-
-      gsap.to(blobRightRef.current, {
-        y: 15,
-        x: -10,
-        duration: 3.5,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        delay: 0.5,
-      });
-
-    }, sectionRef);
-
+      tl.from(".hero-badge", { opacity: 0, y: 16, duration: 0.4 })
+        .from(".hero-title", { opacity: 0, y: 24, duration: 0.5 }, "-=0.2")
+        .from(".hero-sub", { opacity: 0, y: 16, duration: 0.4 }, "-=0.2")
+        .from(".hero-cta", { opacity: 0, y: 16, duration: 0.4 }, "-=0.15")
+        .from(".hero-trust", { opacity: 0, y: 12, duration: 0.3 }, "-=0.1")
+        .from(".hero-card", { opacity: 0, y: 20, duration: 0.5 }, "-=0.2");
+    }, ref);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-background to-accent/5"
-    >
-      <div
-        ref={blobLeftRef}
-        className="absolute top-10 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl"
-      />
-      <div
-        ref={blobRightRef}
-        className="absolute bottom-10 right-10 w-40 h-40 bg-accent/15 rounded-full blur-3xl"
-      />
+    <section ref={ref} className="relative py-16 sm:py-20 lg:py-28 overflow-hidden">
+      {/* Gradient glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-primary/8 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
-        <div className="text-center max-w-3xl mx-auto">
-          <div ref={badgeRef}>
-            <Badge className="bg-primary-light text-primary border-0 mb-6 px-4 py-1.5 text-sm font-semibold badge-shine">
-              <Sparkles className="h-3.5 w-3.5 mr-1 inline" />
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left — Copy */}
+          <div>
+            <Badge variant="secondary" className="hero-badge mb-4 text-xs font-semibold px-3 py-1 bg-surface border-border text-primary">
               +2.500 alunos já estão aprendendo
             </Badge>
+
+            <h1 className="hero-title text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-foreground">
+              Aprenda inglês
+              <span className="text-primary"> praticando,</span>
+              <br />
+              não decorando
+            </h1>
+
+            <p className="hero-sub mt-5 text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+              Licoes curtas de 15 minutos, vocabulário do dia a dia e exercícios interativos. Método comprovado que funciona.
+            </p>
+
+            <div className="hero-cta mt-8 flex flex-col sm:flex-row gap-3">
+              <Link href="/signup">
+                <Button size="lg" className="w-full sm:w-auto h-13 px-8 text-base font-bold bg-primary hover:bg-primary-hover">
+                  Começar Grátis Agora
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/login">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto h-13 px-8 text-base font-semibold border-border text-foreground hover:bg-surface">
+                  Já tenho conta
+                </Button>
+              </Link>
+            </div>
+
+            <div className="hero-trust mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+              <span className="flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                Sem cartão de crédito
+              </span>
+              <span className="flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                Cancele quando quiser
+              </span>
+              <span className="flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                Garantia de 7 dias
+              </span>
+            </div>
           </div>
 
-          <h1
-            ref={titleRef}
-            className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-tight mb-6"
-          >
-            Aprenda inglês em 30 dias,{" "}
-            <span className="text-primary">sem sair do sofá</span>
-          </h1>
+          {/* Right — Gamification card */}
+          <div className="hero-card relative">
+            <div className="bg-surface border border-border rounded-2xl p-6 space-y-4">
+              {/* Streak */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Flame className="h-5 w-5 text-primary" />
+                  <span className="text-sm font-bold text-foreground">Sequência</span>
+                </div>
+                <span className="text-2xl font-extrabold text-primary">7 dias</span>
+              </div>
 
-          <p
-            ref={subtitleRef}
-            className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed"
-          >
-            Lições curtas de 15 minutos, vocabulário do dia a dia e exercícios
-            interativos. O caminho mais rápido pra fluência.
-          </p>
+              {/* XP */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Star className="h-5 w-5 text-accent" />
+                  <span className="text-sm font-bold text-foreground">XP Total</span>
+                </div>
+                <span className="text-2xl font-extrabold text-accent">1.245</span>
+              </div>
 
-          <div
-            ref={buttonsRef}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            <Link href="/signup">
-              <Button
-                size="lg"
-                className="px-10 py-6 text-lg font-bold shadow-lg shadow-primary/25 duolingo-btn"
-              >
-                <Rocket className="h-5 w-5 mr-2" />
-                Começar Grátis Agora
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button
-                variant="outline"
-                size="lg"
-                className="px-10 py-6 text-lg font-bold duolingo-btn"
-              >
-                Já tenho conta
-              </Button>
-            </Link>
-          </div>
+              <div className="h-px bg-border" />
 
-          {/* Social Proof Stats */}
-          <div
-            ref={statsRef}
-            className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 mt-10 text-sm text-muted-foreground"
-          >
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" />
-              <span><strong className="text-foreground">2.500+</strong> alunos</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Star className="h-4 w-4 text-accent fill-accent" />
-              <span><strong className="text-foreground">4.9</strong> avaliação</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-success" />
-              <span><strong className="text-foreground">15 min</strong> por lição</span>
+              {/* Lição */}
+              <div className="bg-background rounded-xl p-4 border border-border">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-muted uppercase tracking-wider">Lição Atual</span>
+                  <Badge variant="secondary" className="text-[10px] bg-primary-light text-primary border-0">Listen & Repeat</Badge>
+                </div>
+                <p className="text-sm font-bold text-foreground">&quot;Let&apos;s watch a movie!&quot;</p>
+                <p className="text-xs text-muted mt-1">Ouvir 🎤 Falar</p>
+              </div>
+
+              <div className="h-px bg-border" />
+
+              {/* Level */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-5 w-5 text-success" />
+                  <span className="text-sm font-bold text-foreground">Nível</span>
+                </div>
+                <div className="text-right">
+                  <span className="text-lg font-extrabold text-foreground">Lv. 12</span>
+                  <p className="text-[10px] text-muted">Fluência</p>
+                </div>
+              </div>
+
+              {/* XP gain */}
+              <div className="bg-success-light rounded-lg p-2 text-center">
+                <span className="text-xs font-bold text-success">+50 XP Nível Up!</span>
+              </div>
             </div>
           </div>
         </div>
