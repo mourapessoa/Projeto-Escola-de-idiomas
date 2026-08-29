@@ -77,6 +77,16 @@ export function generateExercisesFromContent(
           correct: item.word,
           hint: item.example,
         });
+
+        // Generate listen-type exercise
+        exercises.push({
+          id: `${lessonId}-listen-${idx++}`,
+          type: "listen_type",
+          question: "Ouça e digite o que você ouviu:",
+          sentence: item.word,
+          correct: item.word,
+          hint: item.meaning,
+        });
       }
     }
 
@@ -92,6 +102,17 @@ export function generateExercisesFromContent(
         correct: "Verdadeiro",
         hint: ex.portuguese,
       });
+
+      // Generate word order from example sentences
+      if (ex.english.split(" ").length >= 3) {
+        exercises.push({
+          id: `${lessonId}-wo-${idx++}`,
+          type: "word_order",
+          question: "Monte a frase na ordem correta:",
+          correct: ex.english,
+          hint: ex.portuguese,
+        });
+      }
     }
   }
 

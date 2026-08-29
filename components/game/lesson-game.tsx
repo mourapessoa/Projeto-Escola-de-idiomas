@@ -11,6 +11,8 @@ import MultipleChoice from "./multiple-choice";
 import FillBlank from "./fill-blank";
 import Translate from "./translate";
 import TrueFalse from "./true-false";
+import WordOrder from "./word-order";
+import ListenType from "./listen-type";
 import { type Exercise, type LessonGame, generateExercisesFromContent } from "@/lib/game/engine";
 import Link from "next/link";
 
@@ -80,6 +82,7 @@ export default function LessonGame({ lesson }: Props) {
     if (!user) return;
     const db = createClient();
     const xpEarned = xp;
+    const passed = correctCount >= Math.ceil(totalExercises * 0.6);
 
     // Save lesson progress
     const { data: existing } = await db
@@ -94,8 +97,9 @@ export default function LessonGame({ lesson }: Props) {
         .from("lesson_progress")
         .update({
           progress: Math.max(existing.progress, Math.round((correctCount / totalExercises) * 100)),
-          completed: correctCount >= Math.ceil(totalExercises * 0.6),
-          completed_at: correctCount >= Math.ceil(totalExercises * 0.6) ? new Date().toISOString() : null,
+          completed: passed,
+          completed_at: passed ? new Date().toISOString() : null,
+          xp_earned: xpEarned,
         })
         .eq("id", existing.id);
     } else {
@@ -103,9 +107,41 @@ export default function LessonGame({ lesson }: Props) {
         user_id: user.id,
         lesson_id: lesson.id,
         progress: Math.round((correctCount / totalExercises) * 100),
-        completed: correctCount >= Math.ceil(totalExercises * 0.6),
-        completed_at: correctCount >= Math.ceil(totalExercises * 0.6) ? new Date().toISOString() : null,
+        completed: passed,
+        completed_at: passed ? new Date().toISOString() : null,
+        xp_earned: xpEarned,
       });
+    }
+
+    // Update profile XP and streak
+    const today = new Date().toISOString().split("T")[0];
+    const { data: profile } = await db
+      .from("profiles")
+      .select("total_xp, streak, last_active_date")
+      .eq("id", user.id)
+      .single();
+
+    if (profile) {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+      let newStreak = profile.streak;
+      if (profile.last_active_date === yesterday || profile.last_active_date === today) {
+        newStreak = profile.last_active_date === today ? profile.streak : profile.streak + 1;
+      } else if (profile.last_active_date !== today) {
+        newStreak = 1;
+      }
+
+      const newXp = (profile.total_xp || 0) + xpEarned;
+      const newLevel = Math.floor(newXp / 100) + 1;
+
+      await db
+        .from("profiles")
+        .update({
+          total_xp: newXp,
+          streak: newStreak,
+          last_active_date: today,
+          level: newLevel,
+        })
+        .eq("id", user.id);
     }
   }
 
@@ -383,6 +419,25 @@ export default function LessonGame({ lesson }: Props) {
             question={currentExercise.question}
             sentence={currentExercise.sentence || ""}
             options={currentExercise.options || ["Verdadeiro", "Falso"]}
+            correct={currentExercise.correct as string}
+            hint={currentExercise.hint}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {currentExercise?.type === "word_order" && (
+          <WordOrder
+            question={currentExercise.question}
+            correct={currentExercise.correct as string}
+            hint={currentExercise.hint}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {currentExercise?.type === "listen_type" && (
+          <ListenType
+            question={currentExercise.question}
+            sentence={currentExercise.sentence || currentExercise.correct as string}
             correct={currentExercise.correct as string}
             hint={currentExercise.hint}
             onAnswer={handleAnswer}

@@ -19,6 +19,12 @@ import {
 } from "lucide-react";
 import { gsap } from "gsap";
 
+interface Profile {
+  total_xp: number;
+  streak: number;
+  level: number;
+}
+
 interface Lesson {
   id: string;
   title: string;
@@ -34,6 +40,7 @@ export default function DashboardPage() {
   const ref = useRef<HTMLDivElement>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,12 +56,18 @@ export default function DashboardPage() {
         .select("*")
         .order("position");
       const { data: progressData } = await db
-        .from("user_progress")
+        .from("lesson_progress")
         .select("lesson_id")
         .eq("user_id", user!.id)
         .eq("completed", true);
+      const { data: profileData } = await db
+        .from("profiles")
+        .select("total_xp, streak, level")
+        .eq("id", user!.id)
+        .single();
       setLessons(lessonsData || []);
       setCompleted(new Set(progressData?.map((p) => p.lesson_id) || []));
+      setProfile(profileData);
       setLoading(false);
     }
     load();
@@ -103,7 +116,7 @@ export default function DashboardPage() {
                 <Flame className="h-4 w-4 text-primary" />
                 <span className="text-xs font-medium text-muted">Sequência</span>
               </div>
-              <div className="text-2xl font-extrabold text-foreground">7 dias</div>
+              <div className="text-2xl font-extrabold text-foreground">{profile?.streak ?? 0} dias</div>
             </CardContent>
           </Card>
           <Card className="border-border bg-surface">
@@ -112,7 +125,7 @@ export default function DashboardPage() {
                 <Star className="h-4 w-4 text-accent" />
                 <span className="text-xs font-medium text-muted">XP Total</span>
               </div>
-              <div className="text-2xl font-extrabold text-foreground">240</div>
+              <div className="text-2xl font-extrabold text-foreground">{profile?.total_xp ?? 0}</div>
             </CardContent>
           </Card>
           <Card className="border-border bg-surface">
@@ -128,9 +141,9 @@ export default function DashboardPage() {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-1">
                 <BookOpen className="h-4 w-4 text-muted" />
-                <span className="text-xs font-medium text-muted">Disponíveis</span>
+                <span className="text-xs font-medium text-muted">Nível</span>
               </div>
-              <div className="text-2xl font-extrabold text-foreground">{totalLessons}</div>
+              <div className="text-2xl font-extrabold text-foreground">{profile?.level ?? 1}</div>
             </CardContent>
           </Card>
         </div>

@@ -7,6 +7,10 @@ export interface Profile {
   name: string;
   email: string;
   role: UserRole;
+  total_xp: number;
+  streak: number;
+  last_active_date: string | null;
+  level: number;
   created_at: string;
   updated_at: string;
 }
@@ -32,6 +36,7 @@ export interface LessonProgress {
   progress: number;
   completed: boolean;
   completed_at: string | null;
+  xp_earned: number;
   created_at: string;
   updated_at: string;
 }
