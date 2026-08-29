@@ -1,0 +1,403 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/providers";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Heart, Flame, Star, Trophy, ArrowRight, RotateCcw, Home, CheckCircle2 } from "lucide-react";
+import MultipleChoice from "./multiple-choice";
+import FillBlank from "./fill-blank";
+import Translate from "./translate";
+import TrueFalse from "./true-false";
+import { type Exercise, type LessonGame, generateExercisesFromContent } from "@/lib/game/engine";
+import Link from "next/link";
+
+type GamePhase = "start" | "playing" | "summary" | "gameover";
+
+interface Props {
+  lesson: {
+    id: string;
+    title: string;
+    level: string;
+    description: string | null;
+    content: { objective?: string; blocks: Array<{ type: string; [key: string]: unknown }> };
+  };
+}
+
+export default function LessonGame({ lesson }: Props) {
+  const { user } = useAuth();
+  const [phase, setPhase] = useState<GamePhase>("start");
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [hearts, setHearts] = useState(3);
+  const [xp, setXp] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [showXpGain, setShowXpGain] = useState(false);
+  const [lastXp, setLastXp] = useState(0);
+
+  const totalExercises = exercises.length;
+  const progress = totalExercises > 0 ? ((currentIndex) / totalExercises) * 100 : 0;
+
+  function startLesson() {
+    const exs = generateExercisesFromContent(lesson.content, lesson.id);
+    setExercises(exs);
+    setCurrentIndex(0);
+    setHearts(3);
+    setXp(0);
+    setCorrectCount(0);
+    setStreak(0);
+    setPhase("playing");
+  }
+
+  const handleAnswer = useCallback((correct: boolean) => {
+    if (correct) {
+      const streakBonus = streak >= 3 ? 5 : 0;
+      const earned = 10 + streakBonus;
+      setXp((prev) => prev + earned);
+      setCorrectCount((prev) => prev + 1);
+      setStreak((prev) => prev + 1);
+      setLastXp(earned);
+      setShowXpGain(true);
+      setTimeout(() => setShowXpGain(false), 800);
+    } else {
+      setHearts((prev) => prev - 1);
+      setStreak(0);
+    }
+
+    setTimeout(() => {
+      if (currentIndex + 1 >= totalExercises || (!correct && hearts <= 1)) {
+        setPhase(hearts <= 1 && !correct ? "gameover" : "summary");
+      } else {
+        setCurrentIndex((prev) => prev + 1);
+      }
+    }, 1300);
+  }, [currentIndex, totalExercises, hearts, streak]);
+
+  async function saveProgress() {
+    if (!user) return;
+    const db = createClient();
+    const xpEarned = xp;
+
+    // Save lesson progress
+    const { data: existing } = await db
+      .from("lesson_progress")
+      .select("id, progress")
+      .eq("user_id", user.id)
+      .eq("lesson_id", lesson.id)
+      .single();
+
+    if (existing) {
+      await db
+        .from("lesson_progress")
+        .update({
+          progress: Math.max(existing.progress, Math.round((correctCount / totalExercises) * 100)),
+          completed: correctCount >= Math.ceil(totalExercises * 0.6),
+          completed_at: correctCount >= Math.ceil(totalExercises * 0.6) ? new Date().toISOString() : null,
+        })
+        .eq("id", existing.id);
+    } else {
+      await db.from("lesson_progress").insert({
+        user_id: user.id,
+        lesson_id: lesson.id,
+        progress: Math.round((correctCount / totalExercises) * 100),
+        completed: correctCount >= Math.ceil(totalExercises * 0.6),
+        completed_at: correctCount >= Math.ceil(totalExercises * 0.6) ? new Date().toISOString() : null,
+      });
+    }
+  }
+
+  useEffect(() => {
+    if (phase === "summary" || phase === "gameover") {
+      saveProgress();
+    }
+  }, [phase]);
+
+  // START SCREEN
+  if (phase === "start") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md text-center">
+          <Badge variant="secondary" className="mb-4 text-xs font-semibold bg-surface border-border text-primary">
+            {lesson.level}
+          </Badge>
+          <h1 className="text-2xl font-extrabold text-foreground mb-2">{lesson.title}</h1>
+          {lesson.description && (
+            <p className="text-sm text-muted mb-6">{lesson.description}</p>
+          )}
+
+          <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
+            <div className="flex items-center justify-center gap-6 text-sm text-muted">
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg">📝</span>
+                <span>{exercises.length || "~10"} exercícios</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Heart className="h-4 w-4 text-danger" />
+                <span>3 vidas</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Star className="h-4 w-4 text-accent" />
+                <span>XP disponível</span>
+              </div>
+            </div>
+          </div>
+
+          {lesson.content.objective && (
+            <div className="bg-surface border border-border rounded-xl p-4 mb-6 text-left">
+              <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Objetivo</p>
+              <p className="text-sm text-foreground">{lesson.content.objective}</p>
+            </div>
+          )}
+
+          <Button
+            onClick={startLesson}
+            className="w-full h-13 text-base font-bold bg-primary hover:bg-primary-hover"
+          >
+            Começar Lição
+          </Button>
+
+          <Link href="/dashboard" className="mt-3 inline-block">
+            <Button variant="ghost" className="text-sm text-muted">
+              <Home className="h-4 w-4 mr-1.5" />
+              Voltar ao Dashboard
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // GAME OVER SCREEN
+  if (phase === "gameover") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md text-center">
+          <div className="text-6xl mb-4">💔</div>
+          <h1 className="text-2xl font-extrabold text-foreground mb-2">Game Over!</h1>
+          <p className="text-sm text-muted mb-6">Suas vidas acabaram. Tente de novo!</p>
+
+          <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p className="text-2xl font-extrabold text-primary">{xp}</p>
+                <p className="text-xs text-muted">XP ganho</p>
+              </div>
+              <div>
+                <p className="text-2xl font-extrabold text-success">{correctCount}</p>
+                <p className="text-xs text-muted">Corretas</p>
+              </div>
+              <div>
+                <p className="text-2xl font-extrabold text-danger">{totalExercises - correctCount}</p>
+                <p className="text-xs text-muted">Erradas</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <Button onClick={startLesson} className="flex-1 h-12 text-sm font-bold bg-primary hover:bg-primary-hover">
+              <RotateCcw className="h-4 w-4 mr-1.5" />
+              Tentar de Novo
+            </Button>
+            <Link href="/dashboard" className="flex-1">
+              <Button variant="outline" className="w-full h-12 text-sm font-bold border-border">
+                <Home className="h-4 w-4 mr-1.5" />
+                Sair
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // SUMMARY SCREEN
+  if (phase === "summary") {
+    const accuracy = totalExercises > 0 ? Math.round((correctCount / totalExercises) * 100) : 0;
+    const passed = correctCount >= Math.ceil(totalExercises * 0.6);
+
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md text-center">
+          {passed ? (
+            <>
+              <div className="text-6xl mb-4">🎉</div>
+              <h1 className="text-2xl font-extrabold text-foreground mb-2">Lição Concluída!</h1>
+            </>
+          ) : (
+            <>
+              <div className="text-6xl mb-4">😅</div>
+              <h1 className="text-2xl font-extrabold text-foreground mb-2">Quase lá!</h1>
+              <p className="text-sm text-muted mb-2">Você precisa de pelo menos 60% para passar.</p>
+            </>
+          )}
+
+          <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
+            <div className="grid grid-cols-3 gap-4 text-center mb-4">
+              <div>
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  <Star className="h-4 w-4 text-accent" />
+                  <p className="text-2xl font-extrabold text-accent">{xp}</p>
+                </div>
+                <p className="text-xs text-muted">XP ganho</p>
+              </div>
+              <div>
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <p className="text-2xl font-extrabold text-success">{accuracy}%</p>
+                </div>
+                <p className="text-xs text-muted">Precisão</p>
+              </div>
+              <div>
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  <Flame className="h-4 w-4 text-primary" />
+                  <p className="text-2xl font-extrabold text-primary">{streak}</p>
+                </div>
+                <p className="text-xs text-muted">Melhor sequência</p>
+              </div>
+            </div>
+
+            <div className="h-px bg-border my-4" />
+
+            <div className="text-left space-y-2">
+              <p className="text-xs font-semibold text-muted uppercase tracking-wider">Resumo</p>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted">Exercícios corretos</span>
+                <span className="font-bold text-foreground">{correctCount}/{totalExercises}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted">Vidas restantes</span>
+                <span className="font-bold text-foreground">{hearts}/3</span>
+              </div>
+              {passed && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted">Status</span>
+                  <Badge className="text-[10px] bg-success-light text-success border-0">Concluída ✓</Badge>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            {passed ? (
+              <Link href="/dashboard" className="flex-1">
+                <Button className="w-full h-12 text-sm font-bold bg-primary hover:bg-primary-hover">
+                  Continuar
+                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                </Button>
+              </Link>
+            ) : (
+              <Button onClick={startLesson} className="flex-1 h-12 text-sm font-bold bg-primary hover:bg-primary-hover">
+                <RotateCcw className="h-4 w-4 mr-1.5" />
+                Tentar de Novo
+              </Button>
+            )}
+            <Link href="/dashboard" className="flex-1">
+              <Button variant="outline" className="w-full h-12 text-sm font-bold border-border">
+                <Home className="h-4 w-4 mr-1.5" />
+                Dashboard
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // PLAYING SCREEN
+  const currentExercise = exercises[currentIndex];
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Top bar */}
+      <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-4">
+          <Link href="/dashboard" className="text-muted hover:text-foreground transition-colors">
+            <span className="text-lg">✕</span>
+          </Link>
+          <div className="flex-1">
+            <Progress value={progress} className="h-2.5" />
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <Heart className="h-4 w-4 text-danger" />
+              <span className="text-sm font-bold text-foreground">{hearts}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <Star className="h-4 w-4 text-accent" />
+              <span className="text-sm font-bold text-foreground">{xp}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* XP gain popup */}
+      {showXpGain && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-bounce">
+          <Badge className="bg-accent text-background text-sm font-bold px-3 py-1 border-0">
+            +{lastXp} XP
+          </Badge>
+        </div>
+      )}
+
+      {/* Exercise */}
+      <div className="max-w-2xl mx-auto px-4 py-8">
+        <div className="mb-6">
+          <p className="text-xs font-semibold text-muted uppercase tracking-wider">
+            {currentIndex + 1} de {totalExercises}
+          </p>
+        </div>
+
+        {currentExercise?.type === "multiple_choice" && (
+          <MultipleChoice
+            question={currentExercise.question}
+            options={currentExercise.options || []}
+            correct={currentExercise.correct as string}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {currentExercise?.type === "fill_blank" && (
+          <FillBlank
+            question={currentExercise.question}
+            sentence={currentExercise.sentence || ""}
+            correct={currentExercise.correct as string}
+            hint={currentExercise.hint}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {currentExercise?.type === "translate" && (
+          <Translate
+            question={currentExercise.question}
+            correct={currentExercise.correct as string}
+            hint={currentExercise.hint}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {currentExercise?.type === "true_false" && (
+          <TrueFalse
+            question={currentExercise.question}
+            sentence={currentExercise.sentence || ""}
+            options={currentExercise.options || ["Verdadeiro", "Falso"]}
+            correct={currentExercise.correct as string}
+            hint={currentExercise.hint}
+            onAnswer={handleAnswer}
+          />
+        )}
+
+        {/* Streak indicator */}
+        {streak >= 3 && (
+          <div className="mt-6 text-center">
+            <Badge className="bg-accent/20 text-accent border-0 text-xs">
+              🔥 Sequência de {streak}! +5 XP bônus
+            </Badge>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
