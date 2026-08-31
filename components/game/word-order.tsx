@@ -51,10 +51,10 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-bold text-foreground">{question}</h2>
+      <h2 className="text-xl font-extrabold text-foreground">{question}</h2>
 
       {/* Placed words area */}
-      <div className={`min-h-[56px] bg-surface border-2 border-dashed rounded-xl p-3 flex flex-wrap gap-2 items-center transition-colors ${
+      <div className={`min-h-[60px] bg-surface border-2 border-dashed rounded-xl p-4 flex flex-wrap gap-2 items-center transition-colors ${
         answered
           ? isCorrect
             ? "border-success bg-success-light/30"
@@ -64,14 +64,14 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
             : "border-border"
       }`}>
         {placed.length === 0 && (
-          <p className="text-sm text-muted">Toque nas palavras para montar a frase...</p>
+          <p className="text-base text-muted">Toque nas palavras para montar a frase...</p>
         )}
         {placed.map((word, i) => (
           <button
             key={`placed-${i}`}
             onClick={() => removeWord(i)}
             disabled={answered}
-            className="px-3 py-1.5 rounded-lg bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors disabled:cursor-default"
+            className="px-4 py-2 rounded-lg bg-primary text-white text-base font-bold hover:bg-primary-hover transition-colors disabled:cursor-default"
           >
             {word}
           </button>
@@ -85,7 +85,7 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
             key={`avail-${i}`}
             onClick={() => addWord(word, i)}
             disabled={answered}
-            className="px-3 py-1.5 rounded-lg bg-background border border-border text-foreground text-sm font-bold hover:border-primary/50 hover:bg-primary-light transition-all disabled:cursor-default"
+            className="px-4 py-2 rounded-lg bg-background border border-border text-foreground text-base font-bold hover:border-primary/50 hover:bg-primary-light transition-all disabled:cursor-default"
           >
             {word}
           </button>
@@ -93,21 +93,21 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
       </div>
 
       {/* Controls */}
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         <Button
           variant="outline"
           onClick={shuffle}
           disabled={answered || available.length === 0}
-          className="h-9 px-3 text-xs border-border"
+          className="h-10 px-4 text-sm border-border"
         >
-          <Shuffle className="h-3.5 w-3.5 mr-1" />
+          <Shuffle className="h-4 w-4 mr-1.5" />
           Embaralhar
         </Button>
         <Button
           variant="outline"
           onClick={reset}
           disabled={answered || placed.length === 0}
-          className="h-9 px-3 text-xs border-border"
+          className="h-10 px-4 text-sm border-border"
         >
           Limpar
         </Button>
@@ -115,7 +115,7 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
 
       {/* Answer feedback */}
       {answered && (
-        <div className={`p-3 rounded-xl text-sm font-semibold ${isCorrect ? "bg-success-light text-success" : "bg-danger-light text-danger"}`}>
+        <div className={`p-4 rounded-xl text-base font-semibold ${isCorrect ? "bg-success-light text-success" : "bg-danger-light text-danger"}`}>
           {isCorrect ? "✓ Correto!" : `✗ Resposta correta: ${correct}`}
         </div>
       )}
@@ -125,7 +125,7 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
         <Button
           onClick={handleSubmit}
           disabled={placed.length === 0}
-          className="w-full h-12 text-sm font-bold bg-primary hover:bg-primary-hover"
+          className="w-full h-13 text-base font-bold bg-primary hover:bg-primary-hover"
         >
           Verificar
         </Button>

@@ -29,11 +29,11 @@ export default function Translate({ question, correct, hint, onAnswer }: Props) 
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-bold text-foreground">{question}</h2>
+      <h2 className="text-xl font-extrabold text-foreground">{question}</h2>
 
-      <div className="bg-surface border border-border rounded-xl p-4 text-center">
+      <div className="bg-surface border border-border rounded-xl p-5 text-center">
         <p className="text-sm text-muted mb-1">Escreva em inglês:</p>
-        <p className="text-xl font-bold text-foreground">{question.replace("Como se diz ", "").replace(" em inglês?", "")}</p>
+        <p className="text-2xl font-extrabold text-foreground">{question.replace("Como se diz ", "").replace(" em inglês?", "")}</p>
       </div>
 
       {!answered && (
@@ -43,7 +43,7 @@ export default function Translate({ question, correct, hint, onAnswer }: Props) 
           onChange={(e) => setAnswer(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
           placeholder="Digite a tradução..."
-          className="w-full h-12 px-4 rounded-xl bg-surface border border-border text-foreground text-base font-medium placeholder:text-muted focus:outline-none focus:border-primary transition-colors"
+          className="w-full h-14 px-5 rounded-xl bg-surface border border-border text-foreground text-lg font-semibold placeholder:text-muted focus:outline-none focus:border-primary transition-colors"
           autoFocus
         />
       )}
@@ -51,18 +51,18 @@ export default function Translate({ question, correct, hint, onAnswer }: Props) 
       {hint && !answered && (
         <button
           onClick={() => setShowHint(!showHint)}
-          className="flex items-center gap-1.5 text-xs text-muted hover:text-primary transition-colors"
+          className="flex items-center gap-1.5 text-sm text-muted hover:text-primary transition-colors"
         >
-          <Lightbulb className="h-3.5 w-3.5" />
+          <Lightbulb className="h-4 w-4" />
           {showHint ? "Ocultar dica" : "Precisa de uma dica?"}
         </button>
       )}
       {showHint && !answered && (
-        <p className="text-xs text-muted bg-surface rounded-lg p-2 border border-border">{hint}</p>
+        <p className="text-sm text-muted bg-surface rounded-lg p-3 border border-border">{hint}</p>
       )}
 
       {answered && (
-        <div className={`p-3 rounded-xl text-sm font-semibold ${isCorrect ? "bg-success-light text-success" : "bg-danger-light text-danger"}`}>
+        <div className={`p-4 rounded-xl text-base font-semibold ${isCorrect ? "bg-success-light text-success" : "bg-danger-light text-danger"}`}>
           {isCorrect ? "✓ Correto!" : `✗ Resposta correta: ${correct}`}
         </div>
       )}
@@ -71,7 +71,7 @@ export default function Translate({ question, correct, hint, onAnswer }: Props) 
         <Button
           onClick={handleSubmit}
           disabled={!answer.trim()}
-          className="w-full h-12 text-sm font-bold bg-primary hover:bg-primary-hover"
+          className="w-full h-13 text-base font-bold bg-primary hover:bg-primary-hover"
         >
           Verificar
         </Button>

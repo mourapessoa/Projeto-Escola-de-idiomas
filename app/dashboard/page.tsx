@@ -100,10 +100,10 @@ export default function DashboardPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="dash-item">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
             E aí, {firstName}!
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1.5 text-base text-muted">
             Vamos continuar sua jornada no inglês?
           </p>
         </div>
@@ -111,39 +111,39 @@ export default function DashboardPage() {
         {/* Stats grid — 2x2 mobile */}
         <div className="dash-item mt-6 grid grid-cols-2 gap-3">
           <Card className="border-border bg-surface">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Flame className="h-4 w-4 text-primary" />
-                <span className="text-xs font-medium text-muted">Sequência</span>
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Flame className="h-5 w-5 text-primary" />
+                <span className="text-sm font-semibold text-muted">Sequência</span>
               </div>
-              <div className="text-2xl font-extrabold text-foreground">{profile?.streak ?? 0} dias</div>
+              <div className="text-3xl font-extrabold text-foreground">{profile?.streak ?? 0} dias</div>
             </CardContent>
           </Card>
           <Card className="border-border bg-surface">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Star className="h-4 w-4 text-accent" />
-                <span className="text-xs font-medium text-muted">XP Total</span>
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Star className="h-5 w-5 text-accent" />
+                <span className="text-sm font-semibold text-muted">XP Total</span>
               </div>
-              <div className="text-2xl font-extrabold text-foreground">{profile?.total_xp ?? 0}</div>
+              <div className="text-3xl font-extrabold text-foreground">{profile?.total_xp ?? 0}</div>
             </CardContent>
           </Card>
           <Card className="border-border bg-surface">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Trophy className="h-4 w-4 text-success" />
-                <span className="text-xs font-medium text-muted">Feitas</span>
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Trophy className="h-5 w-5 text-success" />
+                <span className="text-sm font-semibold text-muted">Feitas</span>
               </div>
-              <div className="text-2xl font-extrabold text-foreground">{completedCount}</div>
+              <div className="text-3xl font-extrabold text-foreground">{completedCount}</div>
             </CardContent>
           </Card>
           <Card className="border-border bg-surface">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <BookOpen className="h-4 w-4 text-muted" />
-                <span className="text-xs font-medium text-muted">Nível</span>
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <BookOpen className="h-5 w-5 text-muted" />
+                <span className="text-sm font-semibold text-muted">Nível</span>
               </div>
-              <div className="text-2xl font-extrabold text-foreground">{profile?.level ?? 1}</div>
+              <div className="text-3xl font-extrabold text-foreground">{profile?.level ?? 1}</div>
             </CardContent>
           </Card>
         </div>
@@ -151,26 +151,26 @@ export default function DashboardPage() {
         {/* Progress */}
         <div className="dash-item mt-6">
           <Card className="border-border bg-surface">
-            <CardContent className="p-4">
+            <CardContent className="p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-bold text-foreground">Seu progresso</span>
-                <span className="text-sm font-bold text-primary">{progress}%</span>
+                <span className="text-base font-bold text-foreground">Seu progresso</span>
+                <span className="text-base font-bold text-primary">{progress}%</span>
               </div>
-              <Progress value={progress} className="h-2" />
+              <Progress value={progress} className="h-3" />
             </CardContent>
           </Card>
         </div>
 
         {/* Lessons */}
         <div className="dash-item mt-8">
-          <h2 className="text-lg font-extrabold text-foreground mb-4">O que estudar hoje?</h2>
+          <h2 className="text-xl font-extrabold text-foreground mb-4">O que estudar hoje?</h2>
           <div className="space-y-3">
             {loading
               ? [...Array(3)].map((_, i) => (
                   <Card key={i} className="border-border bg-surface">
-                    <CardContent className="p-4">
-                      <Skeleton className="h-5 w-48 mb-2 bg-surface-hover" />
-                      <Skeleton className="h-4 w-full bg-surface-hover" />
+                    <CardContent className="p-5">
+                      <Skeleton className="h-6 w-48 mb-2 bg-surface-hover" />
+                      <Skeleton className="h-5 w-full bg-surface-hover" />
                     </CardContent>
                   </Card>
                 ))
@@ -179,32 +179,32 @@ export default function DashboardPage() {
                   return (
                     <Link key={lesson.id} href={`/lessons/${lesson.id}`}>
                       <Card className={`border-border bg-surface transition-colors hover:bg-surface-hover ${isCompleted ? "border-success/30" : ""}`}>
-                        <CardContent className="p-4 flex items-center gap-3">
-                          <div className={`flex-shrink-0 h-10 w-10 rounded-xl flex items-center justify-center ${
+                        <CardContent className="p-5 flex items-center gap-4">
+                          <div className={`flex-shrink-0 h-12 w-12 rounded-xl flex items-center justify-center ${
                             isCompleted ? "bg-success-light" : "bg-primary-light"
                           }`}>
                             {isCompleted ? (
-                              <CheckCircle2 className="h-5 w-5 text-success" />
+                              <CheckCircle2 className="h-6 w-6 text-success" />
                             ) : (
-                              <BookOpen className="h-5 w-5 text-primary" />
+                              <BookOpen className="h-6 w-6 text-primary" />
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <h3 className="text-sm font-bold text-foreground truncate">
+                              <h3 className="text-base font-bold text-foreground truncate">
                                 {lesson.title}
                               </h3>
-                              <Badge variant="secondary" className="text-[10px] font-semibold px-1.5 py-0 flex-shrink-0 bg-surface-hover border-border">
+                              <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 flex-shrink-0 bg-surface-hover border-border">
                                 {lesson.level}
                               </Badge>
                             </div>
                             {lesson.description && (
-                              <p className="text-xs text-muted mt-0.5 truncate">
+                              <p className="text-sm text-muted mt-0.5 truncate">
                                 {lesson.description}
                               </p>
                             )}
                           </div>
-                          <ArrowRight className="h-4 w-4 text-muted flex-shrink-0" />
+                          <ArrowRight className="h-5 w-5 text-muted flex-shrink-0" />
                         </CardContent>
                       </Card>
                     </Link>

@@ -13,10 +13,10 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 h-18 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <Globe className="h-5 w-5 text-primary" />
-          <span className="text-lg font-bold text-foreground">Nações</span>
+          <Globe className="h-6 w-6 text-primary" />
+          <span className="text-xl font-extrabold text-foreground">Nações</span>
         </Link>
 
         {/* Desktop */}
@@ -24,38 +24,38 @@ export default function Navbar() {
           {user ? (
             <>
               <Link href="/dashboard">
-                <Button variant="ghost" size="sm" className="text-sm font-semibold">
-                  <LayoutDashboard className="h-4 w-4 mr-1.5" />
+                <Button variant="ghost" size="sm" className="text-base font-semibold">
+                  <LayoutDashboard className="h-5 w-5 mr-1.5" />
                   Dashboard
                 </Button>
               </Link>
               <Link href="/vocabulario">
-                <Button variant="ghost" size="sm" className="text-sm font-semibold">
-                  <BookOpen className="h-4 w-4 mr-1.5" />
+                <Button variant="ghost" size="sm" className="text-base font-semibold">
+                  <BookOpen className="h-5 w-5 mr-1.5" />
                   Vocabulário
                 </Button>
               </Link>
               <Link href="/perfil">
-                <Button variant="ghost" size="sm" className="text-sm font-semibold">
-                  <User className="h-4 w-4 mr-1.5" />
+                <Button variant="ghost" size="sm" className="text-base font-semibold">
+                  <User className="h-5 w-5 mr-1.5" />
                   Perfil
                 </Button>
               </Link>
-              <div className="w-px h-5 bg-border mx-1" />
-              <Button variant="ghost" size="sm" onClick={signOut} className="text-sm font-semibold text-muted">
-                <LogOut className="h-4 w-4 mr-1.5" />
+              <div className="w-px h-6 bg-border mx-1" />
+              <Button variant="ghost" size="sm" onClick={signOut} className="text-base font-semibold text-muted">
+                <LogOut className="h-5 w-5 mr-1.5" />
                 Sair
               </Button>
             </>
           ) : (
             <>
               <Link href="/login">
-                <Button variant="ghost" size="sm" className="text-sm font-semibold">
+                <Button variant="ghost" size="sm" className="text-base font-semibold">
                   Entrar
                 </Button>
               </Link>
               <Link href="/signup">
-                <Button size="sm" className="text-sm font-bold bg-primary hover:bg-primary-hover">
+                <Button size="sm" className="text-base font-bold bg-primary hover:bg-primary-hover">
                   Criar Conta Grátis
                 </Button>
               </Link>
@@ -70,37 +70,37 @@ export default function Navbar() {
               <Menu className="h-5 w-5" />
               <span className="sr-only">Abrir menu</span>
             </SheetTrigger>
-            <SheetContent side="right" className="w-64 bg-surface border-border">
+            <SheetContent side="right" className="w-72 bg-surface border-border">
               <nav className="flex flex-col gap-1 mt-8">
                 {user ? (
                   <>
-                    <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-foreground hover:bg-surface-hover transition-colors">
-                      <LayoutDashboard className="h-4 w-4" />
+                    <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-4 py-3 rounded-lg text-base font-semibold text-foreground hover:bg-surface-hover transition-colors">
+                      <LayoutDashboard className="h-5 w-5" />
                       Dashboard
                     </Link>
-                    <Link href="/vocabulario" onClick={() => setOpen(false)} className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-foreground hover:bg-surface-hover transition-colors">
-                      <BookOpen className="h-4 w-4" />
+                    <Link href="/vocabulario" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-4 py-3 rounded-lg text-base font-semibold text-foreground hover:bg-surface-hover transition-colors">
+                      <BookOpen className="h-5 w-5" />
                       Vocabulário
                     </Link>
-                    <Link href="/perfil" onClick={() => setOpen(false)} className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-foreground hover:bg-surface-hover transition-colors">
-                      <User className="h-4 w-4" />
+                    <Link href="/perfil" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-4 py-3 rounded-lg text-base font-semibold text-foreground hover:bg-surface-hover transition-colors">
+                      <User className="h-5 w-5" />
                       Perfil
                     </Link>
                     <div className="h-px bg-border my-2" />
-                    <button onClick={() => { signOut(); setOpen(false); }} className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-muted hover:bg-surface-hover transition-colors">
-                      <LogOut className="h-4 w-4" />
+                    <button onClick={() => { signOut(); setOpen(false); }} className="flex items-center gap-2.5 px-4 py-3 rounded-lg text-base font-semibold text-muted hover:bg-surface-hover transition-colors">
+                      <LogOut className="h-5 w-5" />
                       Sair
                     </button>
                   </>
                 ) : (
                   <>
                     <Link href="/login" onClick={() => setOpen(false)}>
-                      <Button variant="outline" className="w-full h-11 text-sm font-bold border-border">
+                      <Button variant="outline" className="w-full h-12 text-base font-bold border-border">
                         Entrar
                       </Button>
                     </Link>
                     <Link href="/signup" onClick={() => setOpen(false)}>
-                      <Button className="w-full h-11 text-sm font-bold bg-primary hover:bg-primary-hover">
+                      <Button className="w-full h-12 text-base font-bold bg-primary hover:bg-primary-hover">
                         Criar Conta Grátis
                       </Button>
                     </Link>

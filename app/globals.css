@@ -24,9 +24,9 @@
   --color-border: #27272a;
   --color-surface: #18181b;
   --color-surface-hover: #27272a;
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-nunito);
+  --font-mono: var(--font-nunito);
+  --font-heading: var(--font-nunito);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -64,8 +64,8 @@
 }
 
 body {
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  font-size: 1rem;
+  font-family: var(--font-nunito), Arial, Helvetica, sans-serif;
+  font-size: 1.125rem;
   line-height: 1.6;
   background: #09090b;
   color: #fafafa;

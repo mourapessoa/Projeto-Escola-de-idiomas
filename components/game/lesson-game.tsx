@@ -156,48 +156,48 @@ export default function LessonGame({ lesson }: Props) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md text-center">
-          <Badge variant="secondary" className="mb-4 text-xs font-semibold bg-surface border-border text-primary">
+          <Badge variant="secondary" className="mb-4 text-sm font-semibold bg-surface border-border text-primary">
             {lesson.level}
           </Badge>
-          <h1 className="text-2xl font-extrabold text-foreground mb-2">{lesson.title}</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-3">{lesson.title}</h1>
           {lesson.description && (
-            <p className="text-sm text-muted mb-6">{lesson.description}</p>
+            <p className="text-base text-muted mb-6">{lesson.description}</p>
           )}
 
           <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
-            <div className="flex items-center justify-center gap-6 text-sm text-muted">
-              <div className="flex items-center gap-1.5">
-                <span className="text-lg">📝</span>
+            <div className="flex items-center justify-center gap-6 text-base text-muted">
+              <div className="flex items-center gap-2">
+                <span className="text-xl">📝</span>
                 <span>{exercises.length || "~10"} exercícios</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Heart className="h-4 w-4 text-danger" />
+              <div className="flex items-center gap-2">
+                <Heart className="h-5 w-5 text-danger" />
                 <span>3 vidas</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Star className="h-4 w-4 text-accent" />
+              <div className="flex items-center gap-2">
+                <Star className="h-5 w-5 text-accent" />
                 <span>XP disponível</span>
               </div>
             </div>
           </div>
 
           {lesson.content.objective && (
-            <div className="bg-surface border border-border rounded-xl p-4 mb-6 text-left">
-              <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Objetivo</p>
-              <p className="text-sm text-foreground">{lesson.content.objective}</p>
+            <div className="bg-surface border border-border rounded-xl p-5 mb-6 text-left">
+              <p className="text-sm font-semibold text-muted uppercase tracking-wider mb-1">Objetivo</p>
+              <p className="text-base text-foreground">{lesson.content.objective}</p>
             </div>
           )}
 
           <Button
             onClick={startLesson}
-            className="w-full h-13 text-base font-bold bg-primary hover:bg-primary-hover"
+            className="w-full h-14 text-lg font-bold bg-primary hover:bg-primary-hover"
           >
             Começar Lição
           </Button>
 
-          <Link href="/dashboard" className="mt-3 inline-block">
-            <Button variant="ghost" className="text-sm text-muted">
-              <Home className="h-4 w-4 mr-1.5" />
+          <Link href="/dashboard" className="mt-4 inline-block">
+            <Button variant="ghost" className="text-base text-muted">
+              <Home className="h-5 w-5 mr-2" />
               Voltar ao Dashboard
             </Button>
           </Link>
@@ -211,35 +211,35 @@ export default function LessonGame({ lesson }: Props) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md text-center">
-          <div className="text-6xl mb-4">💔</div>
-          <h1 className="text-2xl font-extrabold text-foreground mb-2">Game Over!</h1>
-          <p className="text-sm text-muted mb-6">Suas vidas acabaram. Tente de novo!</p>
+          <div className="text-7xl mb-4">💔</div>
+          <h1 className="text-3xl font-extrabold text-foreground mb-2">Game Over!</h1>
+          <p className="text-base text-muted mb-6">Suas vidas acabaram. Tente de novo!</p>
 
           <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
             <div className="grid grid-cols-3 gap-4 text-center">
               <div>
-                <p className="text-2xl font-extrabold text-primary">{xp}</p>
-                <p className="text-xs text-muted">XP ganho</p>
+                <p className="text-3xl font-extrabold text-primary">{xp}</p>
+                <p className="text-sm text-muted">XP ganho</p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-success">{correctCount}</p>
-                <p className="text-xs text-muted">Corretas</p>
+                <p className="text-3xl font-extrabold text-success">{correctCount}</p>
+                <p className="text-sm text-muted">Corretas</p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-danger">{totalExercises - correctCount}</p>
-                <p className="text-xs text-muted">Erradas</p>
+                <p className="text-3xl font-extrabold text-danger">{totalExercises - correctCount}</p>
+                <p className="text-sm text-muted">Erradas</p>
               </div>
             </div>
           </div>
 
           <div className="flex gap-3">
-            <Button onClick={startLesson} className="flex-1 h-12 text-sm font-bold bg-primary hover:bg-primary-hover">
-              <RotateCcw className="h-4 w-4 mr-1.5" />
+            <Button onClick={startLesson} className="flex-1 h-13 text-base font-bold bg-primary hover:bg-primary-hover">
+              <RotateCcw className="h-5 w-5 mr-2" />
               Tentar de Novo
             </Button>
             <Link href="/dashboard" className="flex-1">
-              <Button variant="outline" className="w-full h-12 text-sm font-bold border-border">
-                <Home className="h-4 w-4 mr-1.5" />
+              <Button variant="outline" className="w-full h-13 text-base font-bold border-border">
+                <Home className="h-5 w-5 mr-2" />
                 Sair
               </Button>
             </Link>
@@ -259,58 +259,58 @@ export default function LessonGame({ lesson }: Props) {
         <div className="w-full max-w-md text-center">
           {passed ? (
             <>
-              <div className="text-6xl mb-4">🎉</div>
-              <h1 className="text-2xl font-extrabold text-foreground mb-2">Lição Concluída!</h1>
+              <div className="text-7xl mb-4">🎉</div>
+              <h1 className="text-3xl font-extrabold text-foreground mb-2">Lição Concluída!</h1>
             </>
           ) : (
             <>
-              <div className="text-6xl mb-4">😅</div>
-              <h1 className="text-2xl font-extrabold text-foreground mb-2">Quase lá!</h1>
-              <p className="text-sm text-muted mb-2">Você precisa de pelo menos 60% para passar.</p>
+              <div className="text-7xl mb-4">😅</div>
+              <h1 className="text-3xl font-extrabold text-foreground mb-2">Quase lá!</h1>
+              <p className="text-base text-muted mb-2">Você precisa de pelo menos 60% para passar.</p>
             </>
           )}
 
           <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
               <div>
-                <div className="flex items-center justify-center gap-1 mb-1">
-                  <Star className="h-4 w-4 text-accent" />
-                  <p className="text-2xl font-extrabold text-accent">{xp}</p>
+                <div className="flex items-center justify-center gap-1.5 mb-1">
+                  <Star className="h-5 w-5 text-accent" />
+                  <p className="text-3xl font-extrabold text-accent">{xp}</p>
                 </div>
-                <p className="text-xs text-muted">XP ganho</p>
+                <p className="text-sm text-muted">XP ganho</p>
               </div>
               <div>
-                <div className="flex items-center justify-center gap-1 mb-1">
-                  <CheckCircle2 className="h-4 w-4 text-success" />
-                  <p className="text-2xl font-extrabold text-success">{accuracy}%</p>
+                <div className="flex items-center justify-center gap-1.5 mb-1">
+                  <CheckCircle2 className="h-5 w-5 text-success" />
+                  <p className="text-3xl font-extrabold text-success">{accuracy}%</p>
                 </div>
-                <p className="text-xs text-muted">Precisão</p>
+                <p className="text-sm text-muted">Precisão</p>
               </div>
               <div>
-                <div className="flex items-center justify-center gap-1 mb-1">
-                  <Flame className="h-4 w-4 text-primary" />
-                  <p className="text-2xl font-extrabold text-primary">{streak}</p>
+                <div className="flex items-center justify-center gap-1.5 mb-1">
+                  <Flame className="h-5 w-5 text-primary" />
+                  <p className="text-3xl font-extrabold text-primary">{streak}</p>
                 </div>
-                <p className="text-xs text-muted">Melhor sequência</p>
+                <p className="text-sm text-muted">Melhor sequência</p>
               </div>
             </div>
 
             <div className="h-px bg-border my-4" />
 
-            <div className="text-left space-y-2">
-              <p className="text-xs font-semibold text-muted uppercase tracking-wider">Resumo</p>
-              <div className="flex justify-between text-sm">
+            <div className="text-left space-y-3">
+              <p className="text-sm font-semibold text-muted uppercase tracking-wider">Resumo</p>
+              <div className="flex justify-between text-base">
                 <span className="text-muted">Exercícios corretos</span>
                 <span className="font-bold text-foreground">{correctCount}/{totalExercises}</span>
               </div>
-              <div className="flex justify-between text-sm">
+              <div className="flex justify-between text-base">
                 <span className="text-muted">Vidas restantes</span>
                 <span className="font-bold text-foreground">{hearts}/3</span>
               </div>
               {passed && (
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-base">
                   <span className="text-muted">Status</span>
-                  <Badge className="text-[10px] bg-success-light text-success border-0">Concluída ✓</Badge>
+                  <Badge className="text-xs bg-success-light text-success border-0">Concluída ✓</Badge>
                 </div>
               )}
             </div>
@@ -319,20 +319,20 @@ export default function LessonGame({ lesson }: Props) {
           <div className="flex gap-3">
             {passed ? (
               <Link href="/dashboard" className="flex-1">
-                <Button className="w-full h-12 text-sm font-bold bg-primary hover:bg-primary-hover">
+                <Button className="w-full h-13 text-lg font-bold bg-primary hover:bg-primary-hover">
                   Continuar
-                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                  <ArrowRight className="h-5 w-5 ml-2" />
                 </Button>
               </Link>
             ) : (
-              <Button onClick={startLesson} className="flex-1 h-12 text-sm font-bold bg-primary hover:bg-primary-hover">
-                <RotateCcw className="h-4 w-4 mr-1.5" />
+              <Button onClick={startLesson} className="flex-1 h-13 text-lg font-bold bg-primary hover:bg-primary-hover">
+                <RotateCcw className="h-5 w-5 mr-2" />
                 Tentar de Novo
               </Button>
             )}
             <Link href="/dashboard" className="flex-1">
-              <Button variant="outline" className="w-full h-12 text-sm font-bold border-border">
-                <Home className="h-4 w-4 mr-1.5" />
+              <Button variant="outline" className="w-full h-13 text-lg font-bold border-border">
+                <Home className="h-5 w-5 mr-2" />
                 Dashboard
               </Button>
             </Link>
@@ -349,21 +349,21 @@ export default function LessonGame({ lesson }: Props) {
     <div className="min-h-screen bg-background">
       {/* Top bar */}
       <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-4">
+        <div className="max-w-2xl mx-auto px-4 h-16 flex items-center gap-4">
           <Link href="/dashboard" className="text-muted hover:text-foreground transition-colors">
-            <span className="text-lg">✕</span>
+            <span className="text-xl">✕</span>
           </Link>
           <div className="flex-1">
-            <Progress value={progress} className="h-2.5" />
+            <Progress value={progress} className="h-3" />
           </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1">
-              <Heart className="h-4 w-4 text-danger" />
-              <span className="text-sm font-bold text-foreground">{hearts}</span>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5">
+              <Heart className="h-5 w-5 text-danger" />
+              <span className="text-lg font-bold text-foreground">{hearts}</span>
             </div>
-            <div className="flex items-center gap-1">
-              <Star className="h-4 w-4 text-accent" />
-              <span className="text-sm font-bold text-foreground">{xp}</span>
+            <div className="flex items-center gap-1.5">
+              <Star className="h-5 w-5 text-accent" />
+              <span className="text-lg font-bold text-foreground">{xp}</span>
             </div>
           </div>
         </div>
@@ -372,7 +372,7 @@ export default function LessonGame({ lesson }: Props) {
       {/* XP gain popup */}
       {showXpGain && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-bounce">
-          <Badge className="bg-accent text-background text-sm font-bold px-3 py-1 border-0">
+          <Badge className="bg-accent text-background text-base font-bold px-4 py-1.5 border-0">
             +{lastXp} XP
           </Badge>
         </div>
@@ -381,7 +381,7 @@ export default function LessonGame({ lesson }: Props) {
       {/* Exercise */}
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-6">
-          <p className="text-xs font-semibold text-muted uppercase tracking-wider">
+          <p className="text-sm font-semibold text-muted uppercase tracking-wider">
             {currentIndex + 1} de {totalExercises}
           </p>
         </div>
@@ -447,7 +447,7 @@ export default function LessonGame({ lesson }: Props) {
         {/* Streak indicator */}
         {streak >= 3 && (
           <div className="mt-6 text-center">
-            <Badge className="bg-accent/20 text-accent border-0 text-xs">
+            <Badge className="bg-accent/20 text-accent border-0 text-sm">
               🔥 Sequência de {streak}! +5 XP bônus
             </Badge>
           </div>

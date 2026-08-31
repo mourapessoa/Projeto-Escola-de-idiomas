@@ -31,20 +31,20 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-primary-light mb-4">
-            <Globe className="h-6 w-6 text-primary" />
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-xl bg-primary-light mb-4">
+            <Globe className="h-7 w-7 text-primary" />
           </div>
-          <h1 className="text-2xl font-extrabold text-foreground">Entrar</h1>
-          <p className="mt-1 text-sm text-muted">
+          <h1 className="text-3xl font-extrabold text-foreground">Entrar</h1>
+          <p className="mt-2 text-base text-muted">
             Bem-vindo de volta! Vamos continuar?
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <Label htmlFor="email" className="text-sm font-semibold text-foreground">Email</Label>
+            <Label htmlFor="email" className="text-base font-semibold text-foreground">Email</Label>
             <Input
               id="email"
               type="email"
@@ -52,12 +52,12 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="mt-1.5 h-12 text-base bg-surface border-border"
+              className="mt-2 h-14 text-lg bg-surface border-border"
             />
           </div>
 
           <div>
-            <Label htmlFor="password" className="text-sm font-semibold text-foreground">Senha</Label>
+            <Label htmlFor="password" className="text-base font-semibold text-foreground">Senha</Label>
             <Input
               id="password"
               type="password"
@@ -65,23 +65,23 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="mt-1.5 h-12 text-base bg-surface border-border"
+              className="mt-2 h-14 text-lg bg-surface border-border"
             />
           </div>
 
           {error && (
-            <p className="text-sm text-danger">{error}</p>
+            <p className="text-base text-danger">{error}</p>
           )}
 
-          <Button type="submit" disabled={loading} className="w-full h-12 text-base font-bold bg-primary hover:bg-primary-hover">
+          <Button type="submit" disabled={loading} className="w-full h-14 text-lg font-bold bg-primary hover:bg-primary-hover">
             {loading ? "Entrando..." : "Entrar"}
-            {!loading && <ArrowRight className="h-4 w-4 ml-2" />}
+            {!loading && <ArrowRight className="h-5 w-5 ml-2" />}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-muted">
+        <p className="mt-8 text-center text-base text-muted">
           Ainda não tem conta?{" "}
-          <Link href="/signup" className="font-semibold text-primary hover:underline">
+          <Link href="/signup" className="font-bold text-primary hover:underline">
             Cria uma agora
           </Link>
         </p>

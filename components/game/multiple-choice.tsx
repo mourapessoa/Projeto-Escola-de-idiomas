@@ -24,9 +24,9 @@ export default function MultipleChoice({ question, options, correct, onAnswer }:
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-bold text-foreground">{question}</h2>
+      <h2 className="text-xl font-extrabold text-foreground">{question}</h2>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {options.map((opt, i) => {
           const isSelected = selected === opt;
           const isCorrectOption = opt === correct;
@@ -51,18 +51,18 @@ export default function MultipleChoice({ question, options, correct, onAnswer }:
               key={i}
               onClick={() => !answered && setSelected(opt)}
               disabled={answered}
-              className={`w-full text-left p-3 rounded-xl border ${borderClass} ${bgClass} transition-all text-sm font-medium text-foreground hover:border-primary/50 disabled:cursor-default`}
+              className={`w-full text-left p-4 rounded-xl border ${borderClass} ${bgClass} transition-all text-base font-semibold text-foreground hover:border-primary/50 disabled:cursor-default`}
             >
               <div className="flex items-center gap-3">
-                <span className="flex-shrink-0 h-7 w-7 rounded-lg bg-background border border-border flex items-center justify-center text-xs font-bold text-muted">
+                <span className="flex-shrink-0 h-8 w-8 rounded-lg bg-background border border-border flex items-center justify-center text-sm font-bold text-muted">
                   {String.fromCharCode(65 + i)}
                 </span>
                 <span className="flex-1">{opt}</span>
                 {answered && isCorrectOption && (
-                  <CheckCircle2 className="h-5 w-5 text-success flex-shrink-0" />
+                  <CheckCircle2 className="h-6 w-6 text-success flex-shrink-0" />
                 )}
                 {answered && isSelected && !isCorrect && (
-                  <XCircle className="h-5 w-5 text-danger flex-shrink-0" />
+                  <XCircle className="h-6 w-6 text-danger flex-shrink-0" />
                 )}
               </div>
             </button>
@@ -71,7 +71,7 @@ export default function MultipleChoice({ question, options, correct, onAnswer }:
       </div>
 
       {answered && (
-        <div className={`p-3 rounded-xl text-sm font-semibold ${isCorrect ? "bg-success-light text-success" : "bg-danger-light text-danger"}`}>
+        <div className={`p-4 rounded-xl text-base font-semibold ${isCorrect ? "bg-success-light text-success" : "bg-danger-light text-danger"}`}>
           {isCorrect ? "✓ Correto!" : `✗ Resposta correta: ${correct}`}
         </div>
       )}
@@ -80,7 +80,7 @@ export default function MultipleChoice({ question, options, correct, onAnswer }:
         <Button
           onClick={handleSubmit}
           disabled={!selected}
-          className="w-full h-12 text-sm font-bold bg-primary hover:bg-primary-hover"
+          className="w-full h-13 text-base font-bold bg-primary hover:bg-primary-hover"
         >
           Verificar
         </Button>
