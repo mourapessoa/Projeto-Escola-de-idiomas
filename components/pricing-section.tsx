@@ -17,7 +17,7 @@ const plans = [
     period: "pra sempre",
     description: "Comece sem compromisso.",
     features: ["5 lições por nível", "Vocabulário básico", "Exercícios interativos"],
-    cta: "Começar Grátis",
+    cta: "Ver Detalhes",
     highlighted: false,
   },
   {
@@ -70,7 +70,7 @@ export default function PricingSection() {
             Planos
           </h2>
           <p className="mt-3 text-base text-muted">
-            Comece grátis. Cancele quando quiser.
+            Cancele quando quiser.
           </p>
         </div>
 
