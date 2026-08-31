@@ -139,39 +139,39 @@ export default function AdminUsersPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-foreground">
-            Gerenciar Usu├írios
+          <h1 className="text-3xl font-extrabold text-foreground">
+            Gerenciar Usuários
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-base text-muted mt-1">
             Crie e gerencie acessos ao portal.
           </p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button className="h-11 px-4 text-sm font-bold" />}>
-            <UserPlus className="h-4 w-4 mr-2" />
-            Criar Usu├írio
+          <DialogTrigger render={<Button className="h-12 px-5 text-base font-bold" />}>
+            <UserPlus className="h-5 w-5 mr-2" />
+            Criar Usuário
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Criar Novo Usu├írio</DialogTitle>
+              <DialogTitle className="text-xl font-extrabold">Criar Novo Usuário</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4 mt-4">
               <div>
-                <Label htmlFor="user-name" className="text-sm font-semibold">
+                <Label htmlFor="user-name" className="text-base font-semibold">
                   Nome
                 </Label>
                 <Input
                   id="user-name"
-                  placeholder="Nome do usu├írio"
+                  placeholder="Nome do usuário"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="mt-1.5 h-11"
+                  className="mt-2 h-12 text-base bg-surface border-border"
                 />
               </div>
               <div>
-                <Label htmlFor="user-email" className="text-sm font-semibold">
+                <Label htmlFor="user-email" className="text-base font-semibold">
                   Email
                 </Label>
                 <Input
@@ -181,28 +181,28 @@ export default function AdminUsersPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="mt-1.5 h-11"
+                  className="mt-2 h-12 text-base bg-surface border-border"
                 />
               </div>
               <div>
-                <Label htmlFor="user-password" className="text-sm font-semibold">
+                <Label htmlFor="user-password" className="text-base font-semibold">
                   Senha
                 </Label>
                 <Input
                   id="user-password"
                   type="password"
-                  placeholder="M├¡nimo 6 caracteres"
+                  placeholder="Mínimo 6 caracteres"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="mt-1.5 h-11"
+                  className="mt-2 h-12 text-base bg-surface border-border"
                 />
               </div>
               <div>
-                <Label className="text-sm font-semibold">Perfil</Label>
+                <Label className="text-base font-semibold">Perfil</Label>
                 <Select value={role} onValueChange={(v) => setRole(v as "admin" | "student")}>
-                  <SelectTrigger className="mt-1.5 h-11">
+                  <SelectTrigger className="mt-2 h-12">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -223,7 +223,7 @@ export default function AdminUsersPage() {
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 text-sm text-danger bg-danger-light rounded-lg p-3">
+                <div className="flex items-center gap-2 text-base text-danger bg-danger-light rounded-lg p-3">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" />
                   {error}
                 </div>
@@ -232,9 +232,9 @@ export default function AdminUsersPage() {
               <Button
                 type="submit"
                 disabled={creating}
-                className="w-full h-11 text-sm font-bold"
+                className="w-full h-13 text-base font-bold"
               >
-                {creating ? "Criando..." : "Criar Usu├írio"}
+                {creating ? "Criando..." : "Criar Usuário"}
               </Button>
             </form>
           </DialogContent>
@@ -242,7 +242,7 @@ export default function AdminUsersPage() {
       </div>
 
       {success && (
-        <div className="flex items-center gap-2 text-sm text-success bg-success-light rounded-lg p-3 mb-4">
+        <div className="flex items-center gap-2 text-base text-success bg-success-light rounded-lg p-3 mb-4">
           <CheckCircle2 className="h-4 w-4" />
           {success}
         </div>
@@ -250,69 +250,71 @@ export default function AdminUsersPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 mb-6">
-        <Card className="border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <Shield className="h-4 w-4 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">Admins</span>
+        <Card className="border-border bg-surface">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-2 mb-2">
+              <Shield className="h-5 w-5 text-primary" />
+              <span className="text-sm font-semibold text-muted">Admins</span>
             </div>
-            <div className="text-2xl font-extrabold text-foreground">{admins.length}</div>
+            <div className="text-3xl font-extrabold text-foreground">{admins.length}</div>
           </CardContent>
         </Card>
-        <Card className="border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <GraduationCap className="h-4 w-4 text-success" />
-              <span className="text-xs font-medium text-muted-foreground">Alunos</span>
+        <Card className="border-border bg-surface">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-2 mb-2">
+              <GraduationCap className="h-5 w-5 text-success" />
+              <span className="text-sm font-semibold text-muted">Alunos</span>
             </div>
-            <div className="text-2xl font-extrabold text-foreground">{students.length}</div>
+            <div className="text-3xl font-extrabold text-foreground">{students.length}</div>
           </CardContent>
         </Card>
       </div>
 
       {/* User List */}
-      <div className="border border-border rounded-xl bg-white overflow-hidden">
+      <div className="border border-border rounded-xl bg-surface overflow-hidden">
         {loading ? (
-          <div className="text-center py-12 text-sm text-muted-foreground">
+          <div className="text-center py-12 text-base text-muted">
             Carregando...
           </div>
         ) : users.length === 0 ? (
-          <div className="text-center py-12 text-sm text-muted-foreground">
-            Nenhum usu├írio encontrado.
+          <div className="text-center py-12 text-base text-muted">
+            Nenhum usuário encontrado.
           </div>
         ) : (
           <div className="divide-y divide-border">
             {users.map((user) => (
               <div
                 key={user.id}
-                className="flex items-center gap-3 px-4 py-3 sm:px-5"
+                className="flex items-center gap-4 px-5 py-4"
               >
-                <div className="flex-shrink-0 h-9 w-9 rounded-full bg-surface flex items-center justify-center text-sm font-bold text-muted-foreground">
+                <div className="flex-shrink-0 h-11 w-11 rounded-full bg-background border border-border flex items-center justify-center text-base font-bold text-muted">
                   {user.name?.charAt(0)?.toUpperCase() || user.email.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-foreground truncate">
+                    <span className="text-base font-bold text-foreground truncate">
                       {user.name || "Sem nome"}
                     </span>
                     <Badge
                       variant={user.role === "admin" ? "default" : "secondary"}
-                      className="text-[10px] font-semibold px-1.5 py-0 flex-shrink-0"
+                      className={`text-xs font-semibold px-2 py-0.5 flex-shrink-0 ${
+                        user.role === "admin" ? "bg-primary-light text-primary" : "bg-surface-hover text-muted"
+                      }`}
                     >
                       {user.role === "admin" ? "Admin" : "Aluno"}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
-                    <Mail className="h-3 w-3" />
+                  <div className="flex items-center gap-1.5 text-sm text-muted mt-0.5">
+                    <Mail className="h-3.5 w-3.5" />
                     {user.email}
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
+                <div className="flex items-center gap-2 flex-shrink-0">
                   <Select
                     value={user.role}
                     onValueChange={(v) => handleRoleChange(user.id, v as "admin" | "student")}
                   >
-                    <SelectTrigger className="h-8 w-28 text-xs">
+                    <SelectTrigger className="h-9 w-32 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -323,10 +325,10 @@ export default function AdminUsersPage() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-danger"
+                    className="h-9 w-9 text-muted hover:text-danger"
                     onClick={() => handleDelete(user.id, user.email)}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
