@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers";
 import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +17,7 @@ import {
   BookOpen,
   ArrowRight,
   CheckCircle2,
+  LogOut,
 } from "lucide-react";
 import { gsap } from "gsap";
 
@@ -99,13 +101,23 @@ export default function DashboardPage() {
     <div ref={ref} className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="dash-item">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-            E aí, {firstName}!
-          </h1>
-          <p className="mt-1.5 text-base text-muted">
-            Vamos continuar sua jornada no inglês?
-          </p>
+        <div className="dash-item flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
+              E aí, {firstName}!
+            </h1>
+            <p className="mt-1.5 text-base text-muted">
+              Vamos continuar sua jornada no inglês?
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            onClick={() => { useAuth().signOut(); }}
+            className="text-base font-semibold text-muted hover:text-foreground"
+          >
+            <LogOut className="h-5 w-5 mr-2" />
+            Sair
+          </Button>
         </div>
 
         {/* Stats grid — 2x2 mobile */}
