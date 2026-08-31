@@ -54,7 +54,7 @@ export default function DashboardPage() {
       const { data: lessonsData } = await db
         .from("lessons")
         .select("*")
-        .order("position");
+        .order("order");
       const { data: progressData } = await db
         .from("lesson_progress")
         .select("lesson_id")
