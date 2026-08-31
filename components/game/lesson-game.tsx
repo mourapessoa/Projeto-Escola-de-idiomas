@@ -13,10 +13,11 @@ import Translate from "./translate";
 import TrueFalse from "./true-false";
 import WordOrder from "./word-order";
 import ListenType from "./listen-type";
+import LessonTeach from "./lesson-teach";
 import { type Exercise, type LessonGame, generateExercisesFromContent } from "@/lib/game/engine";
 import Link from "next/link";
 
-type GamePhase = "start" | "playing" | "summary" | "gameover";
+type GamePhase = "start" | "teaching" | "playing" | "summary" | "gameover";
 
 interface Props {
   lesson: {
@@ -44,6 +45,10 @@ export default function LessonGame({ lesson }: Props) {
   const progress = totalExercises > 0 ? ((currentIndex) / totalExercises) * 100 : 0;
 
   function startLesson() {
+    setPhase("teaching");
+  }
+
+  function startExercises() {
     const exs = generateExercisesFromContent(lesson.content, lesson.id);
     setExercises(exs);
     setCurrentIndex(0);
@@ -203,6 +208,18 @@ export default function LessonGame({ lesson }: Props) {
           </Link>
         </div>
       </div>
+    );
+  }
+
+  // TEACHING SCREEN
+  if (phase === "teaching") {
+    return (
+      <LessonTeach
+        title={lesson.title}
+        description={lesson.description}
+        content={lesson.content}
+        onContinue={startExercises}
+      />
     );
   }
 
