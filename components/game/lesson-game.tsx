@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/providers";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ export default function LessonGame({ lesson }: Props) {
   const [streak, setStreak] = useState(0);
   const [showXpGain, setShowXpGain] = useState(false);
   const [lastXp, setLastXp] = useState(0);
+  const saveProgressRef = useRef<() => Promise<void>>(() => Promise.resolve());
 
   const totalExercises = exercises.length;
   const progress = totalExercises > 0 ? ((currentIndex) / totalExercises) * 100 : 0;
@@ -119,40 +120,49 @@ export default function LessonGame({ lesson }: Props) {
     }
 
     // Update profile XP and streak
-    const today = new Date().toISOString().split("T")[0];
-    const { data: profile } = await db
+    const now = new Date();
+    const today = now.toISOString().split("T")[0];
+    const yesterdayMs = now.getTime() - 86400000;
+    const yesterday = new Date(yesterdayMs).toISOString().split("T")[0];
+
+    const { data: profile, error: profileError } = await db
       .from("profiles")
       .select("total_xp, streak, last_active_date")
       .eq("id", user.id)
       .single();
 
-    if (profile) {
-      const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
-      let newStreak = profile.streak;
-      if (profile.last_active_date === yesterday || profile.last_active_date === today) {
-        newStreak = profile.last_active_date === today ? profile.streak : profile.streak + 1;
-      } else if (profile.last_active_date !== today) {
-        newStreak = 1;
-      }
+    if (profileError || !profile) return;
 
-      const newXp = (profile.total_xp || 0) + xpEarned;
-      const newLevel = Math.floor(newXp / 100) + 1;
+    const lastDate = profile.last_active_date;
+    let newStreak: number;
 
-      await db
-        .from("profiles")
-        .update({
-          total_xp: newXp,
-          streak: newStreak,
-          last_active_date: today,
-          level: newLevel,
-        })
-        .eq("id", user.id);
+    if (lastDate === today) {
+      newStreak = profile.streak || 1;
+    } else if (lastDate === yesterday) {
+      newStreak = (profile.streak || 0) + 1;
+    } else {
+      newStreak = 1;
     }
+
+    const newXp = (profile.total_xp || 0) + xpEarned;
+    const newLevel = Math.floor(newXp / 100) + 1;
+
+    await db
+      .from("profiles")
+      .update({
+        total_xp: newXp,
+        streak: newStreak,
+        last_active_date: today,
+        level: newLevel,
+      })
+      .eq("id", user.id);
   }
+
+  saveProgressRef.current = saveProgress;
 
   useEffect(() => {
     if (phase === "summary" || phase === "gameover") {
-      saveProgress();
+      saveProgressRef.current();
     }
   }, [phase]);
 

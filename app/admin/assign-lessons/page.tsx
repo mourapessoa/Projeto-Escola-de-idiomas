@@ -15,10 +15,10 @@ import {
 import {
   BookOpen,
   GraduationCap,
-  Plus,
   Trash2,
   CheckCircle2,
   AlertCircle,
+  Check,
 } from "lucide-react";
 
 interface Student {
@@ -46,10 +46,11 @@ export default function AssignLessonsPage() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<string>("");
-  const [selectedLesson, setSelectedLesson] = useState<string>("");
+  const [selectedLessons, setSelectedLessons] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [saving, setSaving] = useState(false);
 
   async function loadData() {
     const db = createClient();
@@ -73,7 +74,6 @@ export default function AssignLessonsPage() {
     setStudents(studentsData || []);
     setLessons(lessonsData || []);
 
-    // Enrich assignments with names
     if (assignmentsData) {
       const enriched = assignmentsData.map((a) => {
         const student = studentsData?.find((s) => s.id === a.student_id);
@@ -94,84 +94,94 @@ export default function AssignLessonsPage() {
     loadData();
   }, []);
 
-  async function handleAssign() {
-    if (!selectedStudent || !selectedLesson) {
-      setError("Selecione um aluno e uma lição.");
+  // Update selected lessons when student changes
+  useEffect(() => {
+    if (!selectedStudent) {
+      setSelectedLessons(new Set());
+      return;
+    }
+    const assigned = new Set(
+      assignments
+        .filter((a) => a.student_id === selectedStudent)
+        .map((a) => a.lesson_id)
+    );
+    setSelectedLessons(assigned);
+  }, [selectedStudent, assignments]);
+
+  function toggleLesson(lessonId: string) {
+    setSelectedLessons((prev) => {
+      const next = new Set(prev);
+      if (next.has(lessonId)) {
+        next.delete(lessonId);
+      } else {
+        next.add(lessonId);
+      }
+      return next;
+    });
+  }
+
+  function selectAll() {
+    setSelectedLessons(new Set(lessons.map((l) => l.id)));
+  }
+
+  function deselectAll() {
+    setSelectedLessons(new Set());
+  }
+
+  async function handleSave() {
+    if (!selectedStudent) {
+      setError("Selecione um aluno.");
       return;
     }
 
     setError("");
     setSuccess("");
+    setSaving(true);
 
     const db = createClient();
-
-    // Check if already assigned
-    const { data: existing } = await db
-      .from("student_lessons")
-      .select("id")
-      .eq("student_id", selectedStudent)
-      .eq("lesson_id", selectedLesson)
-      .single();
-
-    if (existing) {
-      setError("Esta lição já está atribuída a este aluno.");
-      return;
-    }
-
-    const { error: insertError } = await db.from("student_lessons").insert({
-      student_id: selectedStudent,
-      lesson_id: selectedLesson,
-    });
-
-    if (insertError) {
-      setError("Erro ao atribuir lição.");
-      return;
-    }
-
     const student = students.find((s) => s.id === selectedStudent);
-    const lesson = lessons.find((l) => l.id === selectedLesson);
-    setSuccess(`Lição "${lesson?.title}" atribuída para ${student?.name || student?.email}!`);
-    setSelectedStudent("");
-    setSelectedLesson("");
+
+    // Get current assignments for this student
+    const { data: currentAssignments } = await db
+      .from("student_lessons")
+      .select("id, lesson_id")
+      .eq("student_id", selectedStudent);
+
+    const current = currentAssignments || [];
+    const currentLessonIds = new Set(current.map((a) => a.lesson_id));
+
+    // Lessons to add (in selected but not in current)
+    const toAdd = Array.from(selectedLessons).filter((id) => !currentLessonIds.has(id));
+    // Lessons to remove (in current but not in selected)
+    const toRemove = current.filter((a) => !selectedLessons.has(a.lesson_id));
+
+    // Add new assignments
+    for (const lessonId of toAdd) {
+      await db.from("student_lessons").insert({
+        student_id: selectedStudent,
+        lesson_id: lessonId,
+      });
+    }
+
+    // Remove unselected assignments
+    for (const assignment of toRemove) {
+      await db.from("student_lessons").delete().eq("id", assignment.id);
+    }
+
+    const lessonNames = lessons
+      .filter((l) => selectedLessons.has(l.id))
+      .map((l) => l.title);
+
+    setSuccess(
+      `${toAdd.length} lição(ões) atribuída(s) e ${toRemove.length} removida(s) para ${student?.name || student?.email}.`
+    );
+    setSaving(false);
     loadData();
   }
 
   async function handleRemove(assignmentId: string) {
-    if (!confirm("Remover esta atribuição?")) return;
-
     const db = createClient();
     await db.from("student_lessons").delete().eq("id", assignmentId);
-    loadData();
-  }
-
-  async function handleAssignAll(studentId: string) {
-    if (!studentId) return;
-
-    setError("");
-    setSuccess("");
-
-    const db = createClient();
-    let assignedCount = 0;
-
-    for (const lesson of lessons) {
-      const { data: existing } = await db
-        .from("student_lessons")
-        .select("id")
-        .eq("student_id", studentId)
-        .eq("lesson_id", lesson.id)
-        .single();
-
-      if (!existing) {
-        await db.from("student_lessons").insert({
-          student_id: studentId,
-          lesson_id: lesson.id,
-        });
-        assignedCount++;
-      }
-    }
-
-    const student = students.find((s) => s.id === studentId);
-    setSuccess(`${assignedCount} lições atribuídas para ${student?.name || student?.email}!`);
     loadData();
   }
 
@@ -190,7 +200,7 @@ export default function AssignLessonsPage() {
           Atribuir Lições
         </h1>
         <p className="text-base text-muted mt-1">
-          Escolha quais lições cada aluno poderá ver.
+          Selecione o aluno e marque as lições que ele poderá ver.
         </p>
       </div>
 
@@ -208,79 +218,84 @@ export default function AssignLessonsPage() {
         </div>
       )}
 
-      {/* Assign Form */}
+      {/* Student Selector */}
       <Card className="border-border bg-surface mb-6">
         <CardContent className="p-5">
-          <h2 className="text-lg font-extrabold text-foreground mb-4">Nova Atribuição</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-            <div>
-              <label className="text-sm font-semibold text-muted mb-1.5 block">Aluno</label>
-              <Select value={selectedStudent} onValueChange={(v) => v && setSelectedStudent(v)}>
-                <SelectTrigger className="h-12">
-                  <SelectValue placeholder="Selecionar aluno..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {students.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name || s.email}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-semibold text-muted mb-1.5 block">Lição</label>
-              <Select value={selectedLesson} onValueChange={(v) => v && setSelectedLesson(v)}>
-                <SelectTrigger className="h-12">
-                  <SelectValue placeholder="Selecionar lição..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {lessons.map((l) => (
-                    <SelectItem key={l.id} value={l.id}>
-                      {l.title} ({l.level})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button
-              onClick={handleAssign}
-              className="h-12 text-base font-bold bg-primary hover:bg-primary-hover"
-            >
-              <Plus className="h-5 w-5 mr-2" />
-              Atribuir
-            </Button>
-          </div>
+          <h2 className="text-lg font-extrabold text-foreground mb-4">Selecionar Aluno</h2>
+          <Select value={selectedStudent} onValueChange={(v) => v && setSelectedStudent(v)}>
+            <SelectTrigger className="h-12">
+              <SelectValue placeholder="Escolher aluno..." />
+            </SelectTrigger>
+            <SelectContent>
+              {students.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name || s.email}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </CardContent>
       </Card>
 
-      {/* Assign All Button */}
-      <Card className="border-border bg-surface mb-6">
-        <CardContent className="p-5">
-          <h2 className="text-lg font-extrabold text-foreground mb-4">Atribuir Todas as Lições</h2>
-          <div className="flex items-end gap-4">
-            <div className="flex-1">
-              <label className="text-sm font-semibold text-muted mb-1.5 block">Aluno</label>
-              <Select onValueChange={(v) => v && handleAssignAll(v as string)}>
-                <SelectTrigger className="h-12">
-                  <SelectValue placeholder="Selecionar aluno..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {students.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name || s.email}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+      {/* Lesson Checkboxes */}
+      {selectedStudent && (
+        <Card className="border-border bg-surface mb-6">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-extrabold text-foreground">
+                Lições ({selectedLessons.size}/{lessons.length} selecionadas)
+              </h2>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={selectAll} className="text-xs h-8 border-border">
+                  Marcar Todas
+                </Button>
+                <Button variant="outline" size="sm" onClick={deselectAll} className="text-xs h-8 border-border">
+                  Desmarcar
+                </Button>
+              </div>
             </div>
-            <Button variant="outline" className="h-12 text-base font-bold border-border">
-              <BookOpen className="h-5 w-5 mr-2" />
-              Atribuir Todas ({lessons.length})
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {lessons.map((lesson) => {
+                const isChecked = selectedLessons.has(lesson.id);
+                return (
+                  <button
+                    key={lesson.id}
+                    onClick={() => toggleLesson(lesson.id)}
+                    className={`flex items-center gap-3 p-4 rounded-xl border transition-all text-left ${
+                      isChecked
+                        ? "border-primary bg-primary-light"
+                        : "border-border bg-background hover:border-primary/30"
+                    }`}
+                  >
+                    <div
+                      className={`h-6 w-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                        isChecked
+                          ? "bg-primary border-primary"
+                          : "border-border bg-background"
+                      }`}
+                    >
+                      {isChecked && <Check className="h-4 w-4 text-white" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-base font-bold text-foreground truncate">{lesson.title}</p>
+                      <p className="text-xs text-muted">{lesson.level}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <Button
+              onClick={handleSave}
+              disabled={saving}
+              className="w-full h-12 mt-4 text-base font-bold bg-primary hover:bg-primary-hover"
+            >
+              {saving ? "Salvando..." : "Salvar Alterações"}
             </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Current Assignments */}
       <Card className="border-border bg-surface">
