@@ -112,7 +112,12 @@ export default function PricingSection() {
                 ))}
               </ul>
 
-              <Link href="/signup" className="mt-6">
+              <a
+                href={`https://wa.me/0000000000?text=${encodeURIComponent("Oi, vim do site e quero me inscrever no curso.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 block"
+              >
                 <Button
                   variant={plan.highlighted ? "default" : "outline"}
                   className={`w-full h-12 text-sm font-bold ${
@@ -124,7 +129,7 @@ export default function PricingSection() {
                   {plan.cta}
                   <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Button>
-              </Link>
+              </a>
             </div>
           ))}
         </div>
