@@ -6,7 +6,7 @@ import { useAuth } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Flame, Star, Trophy, ArrowRight, RotateCcw, Home, CheckCircle2 } from "lucide-react";
+import { Heart, Flame, Star, ArrowRight, RotateCcw, Home, CheckCircle2, X } from "lucide-react";
 import MultipleChoice from "./multiple-choice";
 import FillBlank from "./fill-blank";
 import Translate from "./translate";
@@ -14,7 +14,7 @@ import TrueFalse from "./true-false";
 import WordOrder from "./word-order";
 import ListenType from "./listen-type";
 import LessonTeach from "./lesson-teach";
-import { type Exercise, type LessonGame, generateExercisesFromContent } from "@/lib/game/engine";
+import { type Exercise, generateExercisesFromContent } from "@/lib/game/engine";
 import Link from "next/link";
 
 type GamePhase = "start" | "teaching" | "playing" | "summary" | "gameover";
@@ -40,10 +40,22 @@ export default function LessonGame({ lesson }: Props) {
   const [streak, setStreak] = useState(0);
   const [showXpGain, setShowXpGain] = useState(false);
   const [lastXp, setLastXp] = useState(0);
-  const saveProgressRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const [showAbandon, setShowAbandon] = useState(false);
+  const [answeredCurrent, setAnsweredCurrent] = useState(false);
+
+  const heartsRef = useRef(3);
+  const totalRef = useRef(0);
 
   const totalExercises = exercises.length;
   const progress = totalExercises > 0 ? ((currentIndex) / totalExercises) * 100 : 0;
+
+  useEffect(() => {
+    heartsRef.current = hearts;
+  }, [hearts]);
+
+  useEffect(() => {
+    totalRef.current = totalExercises;
+  }, [totalExercises]);
 
   function startLesson() {
     setPhase("teaching");
@@ -54,35 +66,53 @@ export default function LessonGame({ lesson }: Props) {
     setExercises(exs);
     setCurrentIndex(0);
     setHearts(3);
+    heartsRef.current = 3;
     setXp(0);
     setCorrectCount(0);
     setStreak(0);
+    setAnsweredCurrent(false);
     setPhase("playing");
   }
 
   const handleAnswer = useCallback((correct: boolean) => {
+    if (answeredCurrent) return;
+
+    setAnsweredCurrent(true);
+
     if (correct) {
-      const streakBonus = streak >= 3 ? 5 : 0;
-      const earned = 10 + streakBonus;
-      setXp((prev) => prev + earned);
+      setStreak((prev) => {
+        const bonus = prev >= 2 ? 5 : 0;
+        setXp((p) => p + 10 + bonus);
+        setLastXp(10 + bonus);
+        setShowXpGain(true);
+        setTimeout(() => setShowXpGain(false), 800);
+        return prev + 1;
+      });
       setCorrectCount((prev) => prev + 1);
-      setStreak((prev) => prev + 1);
-      setLastXp(earned);
-      setShowXpGain(true);
-      setTimeout(() => setShowXpGain(false), 800);
     } else {
-      setHearts((prev) => prev - 1);
+      setHearts((prev) => {
+        heartsRef.current = prev - 1;
+        return prev - 1;
+      });
       setStreak(0);
     }
 
     setTimeout(() => {
-      if (currentIndex + 1 >= totalExercises || (!correct && hearts <= 1)) {
-        setPhase(hearts <= 1 && !correct ? "gameover" : "summary");
+      const currentHearts = heartsRef.current;
+      const total = totalRef.current;
+      const isLastExercise = currentIndex + 1 >= total;
+      const isGameOver = !correct && currentHearts <= 0;
+
+      if (isGameOver) {
+        setPhase("gameover");
+      } else if (isLastExercise) {
+        setPhase("summary");
       } else {
         setCurrentIndex((prev) => prev + 1);
+        setAnsweredCurrent(false);
       }
     }, 1300);
-  }, [currentIndex, totalExercises, hearts, streak]);
+  }, [currentIndex, answeredCurrent]);
 
   async function saveProgress() {
     if (!user) return;
@@ -90,7 +120,6 @@ export default function LessonGame({ lesson }: Props) {
     const xpEarned = xp;
     const passed = correctCount >= Math.ceil(totalExercises * 0.6);
 
-    // Save lesson progress
     const { data: existing } = await db
       .from("lesson_progress")
       .select("id, progress")
@@ -119,7 +148,6 @@ export default function LessonGame({ lesson }: Props) {
       });
     }
 
-    // Update profile XP and streak
     const now = new Date();
     const today = now.toISOString().split("T")[0];
     const yesterdayMs = now.getTime() - 86400000;
@@ -158,13 +186,28 @@ export default function LessonGame({ lesson }: Props) {
       .eq("id", user.id);
   }
 
-  saveProgressRef.current = saveProgress;
-
   useEffect(() => {
-    if (phase === "summary" || phase === "gameover") {
-      saveProgressRef.current();
+    if (phase === "summary") {
+      saveProgress();
     }
   }, [phase]);
+
+  function handleAbandon() {
+    setShowAbandon(true);
+  }
+
+  function confirmAbandon() {
+    setShowAbandon(false);
+    setPhase("start");
+    setExercises([]);
+    setCurrentIndex(0);
+    setHearts(3);
+    heartsRef.current = 3;
+    setXp(0);
+    setCorrectCount(0);
+    setStreak(0);
+    setAnsweredCurrent(false);
+  }
 
   // START SCREEN
   if (phase === "start") {
@@ -374,12 +417,43 @@ export default function LessonGame({ lesson }: Props) {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Abandon confirmation modal */}
+      {showAbandon && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="bg-surface border border-border rounded-2xl p-6 w-full max-w-sm text-center">
+            <div className="text-5xl mb-3">🚪</div>
+            <h2 className="text-xl font-extrabold text-foreground mb-2">Abandonar Lição?</h2>
+            <p className="text-base text-muted mb-6">
+              Seu progresso <span className="font-bold text-danger">não será salvo</span> se você sair agora.
+            </p>
+            <div className="flex gap-3">
+              <Button
+                onClick={() => setShowAbandon(false)}
+                variant="outline"
+                className="flex-1 h-12 text-base font-bold border-border"
+              >
+                Continuar
+              </Button>
+              <Button
+                onClick={confirmAbandon}
+                className="flex-1 h-12 text-base font-bold bg-danger hover:bg-danger/90 text-white"
+              >
+                Abandonar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top bar */}
       <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border">
         <div className="max-w-2xl mx-auto px-4 h-16 flex items-center gap-4">
-          <Link href="/dashboard" className="text-muted hover:text-foreground transition-colors">
+          <button
+            onClick={handleAbandon}
+            className="text-muted hover:text-foreground transition-colors"
+          >
             <span className="text-xl">✕</span>
-          </Link>
+          </button>
           <div className="flex-1">
             <Progress value={progress} className="h-3" />
           </div>
