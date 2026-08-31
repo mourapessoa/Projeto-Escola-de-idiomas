@@ -25,7 +25,7 @@ const plans = [
     price: "49",
     period: "/mês",
     description: "Para quem leva a sério.",
-    features: ["Licoes ilimitadas", "Todos os níveis", "Vocabulário avançado", "Download offline", "Suporte prioritário"],
+    features: ["Lições ilimitadas", "Todos os níveis", "Vocabulário avançado", "Download offline", "Suporte prioritário"],
     cta: "Começar Premium",
     highlighted: true,
     badge: "Mais popular",

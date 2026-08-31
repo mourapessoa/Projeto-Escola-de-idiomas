@@ -50,7 +50,7 @@ export default function HeroSection() {
             </h1>
 
             <p className="hero-sub mt-5 text-base sm:text-lg text-muted leading-relaxed max-w-xl">
-              Licoes curtas de 15 minutos, vocabulário do dia a dia e exercícios interativos. Método comprovado que funciona.
+              Lições curtas de 15 minutos, vocabulário do dia a dia e exercícios interativos. Método comprovado que funciona.
             </p>
 
             <div className="hero-cta mt-8 flex flex-col sm:flex-row gap-3">
