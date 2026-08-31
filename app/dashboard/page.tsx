@@ -18,6 +18,9 @@ import {
   ArrowRight,
   CheckCircle2,
   LogOut,
+  Users,
+  GraduationCap,
+  Settings,
 } from "lucide-react";
 import { gsap } from "gsap";
 
@@ -37,12 +40,11 @@ interface Lesson {
 }
 
 export default function DashboardPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
-  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -62,14 +64,8 @@ export default function DashboardPage() {
         .select("lesson_id")
         .eq("user_id", user!.id)
         .eq("completed", true);
-      const { data: profileData } = await db
-        .from("profiles")
-        .select("total_xp, streak, level")
-        .eq("id", user!.id)
-        .single();
       setLessons(lessonsData || []);
       setCompleted(new Set(progressData?.map((p) => p.lesson_id) || []));
-      setProfile(profileData);
       setLoading(false);
     }
     load();
@@ -107,7 +103,7 @@ export default function DashboardPage() {
               E aí, {firstName}!
             </h1>
             <p className="mt-1.5 text-base text-muted">
-              Vamos continuar sua jornada no inglês?
+              {profile?.role === "admin" ? "Painel de Administração" : "Vamos continuar sua jornada no inglês?"}
             </p>
           </div>
           <Button
@@ -119,6 +115,37 @@ export default function DashboardPage() {
             Sair
           </Button>
         </div>
+
+        {/* Admin Quick Links */}
+        {profile?.role === "admin" && (
+          <div className="dash-item mt-6">
+            <Card className="border-primary/30 bg-primary-light">
+              <CardContent className="p-5">
+                <h2 className="text-lg font-extrabold text-foreground mb-4">Painel Admin</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <Link href="/admin/users">
+                    <Button variant="outline" className="w-full h-14 text-base font-bold border-border bg-background hover:bg-surface-hover">
+                      <Users className="h-5 w-5 mr-2" />
+                      Gerenciar Usuários
+                    </Button>
+                  </Link>
+                  <Link href="/admin/lessons">
+                    <Button variant="outline" className="w-full h-14 text-base font-bold border-border bg-background hover:bg-surface-hover">
+                      <BookOpen className="h-5 w-5 mr-2" />
+                      Gerenciar Lições
+                    </Button>
+                  </Link>
+                  <Link href="/admin/students">
+                    <Button variant="outline" className="w-full h-14 text-base font-bold border-border bg-background hover:bg-surface-hover">
+                      <GraduationCap className="h-5 w-5 mr-2" />
+                      Ver Alunos
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
         {/* Stats grid — 2x2 mobile */}
         <div className="dash-item mt-6 grid grid-cols-2 gap-3">
@@ -152,10 +179,10 @@ export default function DashboardPage() {
           <Card className="border-border bg-surface">
             <CardContent className="p-5">
               <div className="flex items-center gap-2 mb-2">
-                <BookOpen className="h-5 w-5 text-muted" />
-                <span className="text-sm font-semibold text-muted">Nível</span>
+                <Settings className="h-5 w-5 text-muted" />
+                <span className="text-sm font-semibold text-muted">Perfil</span>
               </div>
-              <div className="text-3xl font-extrabold text-foreground">{profile?.level ?? 1}</div>
+              <div className="text-3xl font-extrabold text-foreground">{profile?.role === "admin" ? "Admin" : "Aluno"}</div>
             </CardContent>
           </Card>
         </div>
