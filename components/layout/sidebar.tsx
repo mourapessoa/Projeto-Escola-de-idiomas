@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
-import { Sun, Moon, Monitor } from "lucide-react";
+import { Sun, Moon, Monitor, Menu, X } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
@@ -34,7 +34,11 @@ function applyTheme(theme: Theme) {
   }
 }
 
-export default function Sidebar() {
+interface SidebarProps {
+  onNavigate?: () => void;
+}
+
+export default function Sidebar({ onNavigate }: SidebarProps) {
   const pathname = usePathname();
   const [theme, setTheme] = useState<Theme>("dark");
 
@@ -57,7 +61,7 @@ export default function Sidebar() {
   return (
     <aside className="w-64 bg-surface border-r border-border min-h-screen p-4 flex flex-col">
       <div className="mb-8">
-        <Link href="/admin" className="flex items-center gap-2">
+        <Link href="/admin" className="flex items-center gap-2" onClick={onNavigate}>
           <span className="text-2xl">🌍</span>
           <span className="text-lg font-bold text-foreground">
             Nações
@@ -77,6 +81,7 @@ export default function Sidebar() {
             <Link
               key={link.href}
               href={link.href}
+              onClick={onNavigate}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
                 isActive
