@@ -52,24 +52,51 @@ export default function DashboardPage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !profile) return;
     async function load() {
       const db = createClient();
-      const { data: lessonsData } = await db
-        .from("lessons")
-        .select("*")
-        .order("order");
+
+      let lessonsData: Lesson[] | null = null;
+
+      if (profile!.role === "admin") {
+        // Admins see all lessons
+        const { data } = await db
+          .from("lessons")
+          .select("*")
+          .order("order");
+        lessonsData = data;
+      } else {
+        // Students see only assigned lessons
+        const { data: assignedIds } = await db
+          .from("student_lessons")
+          .select("lesson_id")
+          .eq("student_id", user!.id);
+
+        if (assignedIds && assignedIds.length > 0) {
+          const ids = assignedIds.map((a) => a.lesson_id);
+          const { data } = await db
+            .from("lessons")
+            .select("*")
+            .in("id", ids)
+            .order("order");
+          lessonsData = data;
+        } else {
+          lessonsData = [];
+        }
+      }
+
       const { data: progressData } = await db
         .from("lesson_progress")
         .select("lesson_id")
         .eq("user_id", user!.id)
         .eq("completed", true);
+
       setLessons(lessonsData || []);
       setCompleted(new Set(progressData?.map((p) => p.lesson_id) || []));
       setLoading(false);
     }
     load();
-  }, [user]);
+  }, [user, profile]);
 
   useEffect(() => {
     if (loading || !ref.current) return;
@@ -213,7 +240,16 @@ export default function DashboardPage() {
                     </CardContent>
                   </Card>
                 ))
-              : lessons.map((lesson) => {
+              : lessons.length === 0 ? (
+                  <div className="text-center py-12">
+                    <BookOpen className="h-12 w-12 text-muted mx-auto mb-3" />
+                    <p className="text-base text-muted">
+                      {profile?.role === "admin"
+                        ? "Nenhuma lição disponível. Crie uma!"
+                        : "Nenhuma lição atribuída a você ainda. Aguarde o administrador."}
+                    </p>
+                  </div>
+                ) : lessons.map((lesson) => {
                   const isCompleted = completed.has(lesson.id);
                   return (
                     <Link key={lesson.id} href={`/lessons/${lesson.id}`}>
