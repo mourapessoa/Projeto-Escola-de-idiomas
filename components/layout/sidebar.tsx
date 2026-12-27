@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
-import { Sun, Moon, Monitor, Menu, X } from "lucide-react";
+import { Sun, Moon, Monitor } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
@@ -44,6 +44,8 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
 
   useEffect(() => {
     const stored = getStoredTheme();
+    // Sincroniza com o localStorage só depois da montagem para evitar mismatch de hidratação
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(stored);
     applyTheme(stored);
   }, []);

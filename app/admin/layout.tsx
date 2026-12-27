@@ -22,11 +22,6 @@ export default function AdminLayout({
     }
   }, [profile, loading, router]);
 
-  // Close sidebar on route change
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [router]);
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">

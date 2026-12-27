@@ -101,6 +101,8 @@ export default function VocabularioPage() {
   }, []);
 
   useEffect(() => {
+    // Reinicia o cartão atual quando o filtro muda
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentCardIndex(0);
   }, [activeFilter]);
 

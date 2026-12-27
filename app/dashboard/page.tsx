@@ -40,7 +40,7 @@ interface Lesson {
 }
 
 export default function DashboardPage() {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, signOut } = useAuth();
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -135,7 +135,7 @@ export default function DashboardPage() {
           </div>
           <Button
             variant="ghost"
-            onClick={() => { useAuth().signOut(); }}
+            onClick={() => { signOut(); }}
             className="text-base font-semibold text-muted hover:text-foreground"
           >
             <LogOut className="h-5 w-5 mr-2" />

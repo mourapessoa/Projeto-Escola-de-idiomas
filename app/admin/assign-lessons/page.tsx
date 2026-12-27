@@ -91,12 +91,14 @@ export default function AssignLessonsPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial assíncrona de alunos/lições
     loadData();
   }, []);
 
   // Update selected lessons when student changes
   useEffect(() => {
     if (!selectedStudent) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- seleção derivada do aluno escolhido
       setSelectedLessons(new Set());
       return;
     }
