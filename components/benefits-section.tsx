@@ -12,22 +12,22 @@ const benefits = [
     icon: Clock,
     title: "15 minutos por dia",
     description: "Lições rápidas que cabem na sua rotina. Metrô, pausa no trabalho, antes de dormir.",
-    stat: "93%",
-    statLabel: "dos alunos mantêm a rotina",
+    stat: "15 min",
+    statLabel: "por lição",
   },
   {
     icon: Brain,
-    title: "Repetição espaçada",
-    description: "Sistema que adapta as revisões ao seu ritmo. Você esquece menos e aprende mais.",
-    stat: "3x",
-    statLabel: "mais retenção",
+    title: "6 tipos de exercício",
+    description: "Múltipla escolha, completar lacunas, tradução, ouvir, ordenar palavras e verdadeiro ou falso.",
+    stat: "6",
+    statLabel: "formas de praticar",
   },
   {
     icon: Zap,
     title: "Vocabulário do dia a dia",
     description: "Aprenda o inglês que as pessoas realmente usam, não o de livro didático.",
-    stat: "2.000+",
-    statLabel: "palavras essenciais",
+    stat: "PT + EN",
+    statLabel: "com exemplos práticos",
   },
   {
     icon: BarChart3,
@@ -66,7 +66,7 @@ export default function BenefitsSection() {
             Por que funciona
           </h2>
           <p className="mt-3 text-base text-muted">
-            Método comprovado que milhares de alunos já usaram.
+            Feito para quem quer estudar todos os dias, de graça.
           </p>
         </div>
 

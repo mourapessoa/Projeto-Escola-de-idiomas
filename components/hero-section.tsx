@@ -39,7 +39,7 @@ export default function HeroSection() {
           {/* Left — Copy */}
           <div>
             <Badge variant="secondary" className="hero-badge mb-4 text-xs font-semibold px-3 py-1 bg-surface border-border text-primary">
-              +2.500 alunos já estão aprendendo
+              100% gratuito e de código aberto
             </Badge>
 
             <h1 className="hero-title text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-foreground">
@@ -50,7 +50,7 @@ export default function HeroSection() {
             </h1>
 
             <p className="hero-sub mt-5 text-base sm:text-lg text-muted leading-relaxed max-w-xl">
-              Lições curtas de 15 minutos, vocabulário do dia a dia e exercícios interativos. Método comprovado que funciona.
+              Lições curtas de 15 minutos, vocabulário do dia a dia e exercícios interativos. Estude no seu ritmo, de graça.
             </p>
 
             <div className="hero-cta mt-8 flex flex-col sm:flex-row gap-3">
@@ -70,15 +70,15 @@ export default function HeroSection() {
             <div className="hero-trust mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                Sem cartão de crédito
+                Grátis para sempre
               </span>
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                Cancele quando quiser
+                Código aberto (MIT)
               </span>
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                Garantia de 7 dias
+                Aprenda no seu ritmo
               </span>
             </div>
           </div>

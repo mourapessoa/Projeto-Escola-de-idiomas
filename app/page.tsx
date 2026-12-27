@@ -1,12 +1,11 @@
-import Link from "next/link";
 import Navbar from "@/components/layout/navbar";
 import HeroSection from "@/components/hero-section";
 import BenefitsSection from "@/components/benefits-section";
 import StepsSection from "@/components/steps-section";
-import TestimonialsSection from "@/components/testimonials-section";
 import CTASection from "@/components/cta-section";
-import PricingSection from "@/components/pricing-section";
 import { Globe } from "lucide-react";
+
+const GITHUB_URL = "https://github.com/mourapessoa/Projeto-Escola-de-idiomas";
 
 export default function HomePage() {
   return (
@@ -17,8 +16,6 @@ export default function HomePage() {
         <HeroSection />
         <BenefitsSection />
         <StepsSection />
-        <TestimonialsSection />
-        <PricingSection />
         <CTASection />
       </main>
 
@@ -32,8 +29,25 @@ export default function HomePage() {
                 Escola de Idiomas Nações
               </span>
             </div>
-            <p className="text-sm text-muted-foreground">
-              © 2026 Escola de Idiomas Nações. Aprenda no seu jeito.
+            <p className="text-sm text-muted-foreground text-center sm:text-right">
+              © 2026 Escola de Idiomas Nações. Projeto de código aberto sob{" "}
+              <a
+                href={`${GITHUB_URL}/blob/master/LICENSE`}
+                className="font-semibold text-primary hover:underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                licença MIT
+              </a>{" "}
+              ·{" "}
+              <a
+                href={GITHUB_URL}
+                className="font-semibold text-primary hover:underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
             </p>
           </div>
         </div>

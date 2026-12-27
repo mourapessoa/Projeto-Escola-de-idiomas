@@ -12,7 +12,7 @@ const nunito = Nunito({
 export const metadata: Metadata = {
   title: "Escola de Idiomas Nações - Aprenda Inglês",
   description:
-    "Plataforma de aprendizado de inglês com lições práticas e progressivas. Aprenda no seu ritmo.",
+    "Plataforma gratuita e de código aberto para aprender inglês com lições práticas e progressivas. Aprenda no seu ritmo.",
 };
 
 export default function RootLayout({

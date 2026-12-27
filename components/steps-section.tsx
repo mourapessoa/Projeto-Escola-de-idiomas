@@ -10,12 +10,12 @@ const steps = [
   {
     number: "1",
     title: "Crie sua conta",
-    description: "Leva 30 segundos. Sem cartão de crédito.",
+    description: "Leva menos de um minuto. É grátis.",
   },
   {
     number: "2",
-    title: "Escolha seu nível",
-    description: "Teste rápido que descobre onde você está.",
+    title: "Escolha por onde começar",
+    description: "Lições para iniciante, intermediário e avançado.",
   },
   {
     number: "3",

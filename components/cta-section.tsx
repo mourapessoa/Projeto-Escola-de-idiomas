@@ -36,7 +36,7 @@ export default function CtaSection() {
             Bora aprender inglês?
           </h2>
           <p className="mt-4 text-base text-muted leading-relaxed">
-            Junte-se a +2.500 alunos que já estão aprendendo. É grátis para começar.
+            Estude inglês no seu ritmo, de graça e com o código aberto. Crie sua conta e comece hoje.
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3">
@@ -55,11 +55,11 @@ export default function CtaSection() {
             </span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-              Acesso imediato
+              Código aberto (MIT)
             </span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-              Garantia de 7 dias
+              Feito para a comunidade
             </span>
           </div>
         </div>
