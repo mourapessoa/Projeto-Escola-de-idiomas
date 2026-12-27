@@ -1,7 +1,9 @@
 {
-  "name": "english-course",
+  "name": "escola-de-idiomas-nacoes",
   "version": "0.1.0",
   "private": true,
+  "description": "Plataforma gratuita e de código aberto para estudar idiomas",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
