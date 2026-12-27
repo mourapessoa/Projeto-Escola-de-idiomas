@@ -1,12 +1,14 @@
--- Seed data: 4 beginner English lessons
+-- Seed data: 10 lições iniciantes (4 de inglês, 2 de espanhol, 2 de francês e 2 de mandarim)
+-- Todas ensinadas a partir do português. Requer a migração 20261228000000_add_languages.sql.
 
-INSERT INTO lessons (title, slug, description, level, "order", duration, published, content) VALUES
+INSERT INTO lessons (title, slug, description, language, level, "order", duration, published, content) VALUES
 
 -- Lesson 1: Introducing Yourself
 (
   'Introduzindo-se',
   'introduzindo-se',
   'Aprenda a se apresentar em inglês de forma natural e confiante.',
+  'english',
   'beginner',
   1,
   15,
@@ -85,6 +87,7 @@ INSERT INTO lessons (title, slug, description, level, "order", duration, publish
   'Saudações',
   'saudacoes',
   'Hello, Hi, Good morning — saiba quando usar cada saudação em inglês.',
+  'english',
   'beginner',
   2,
   12,
@@ -166,6 +169,7 @@ INSERT INTO lessons (title, slug, description, level, "order", duration, publish
   'De onde você é?',
   'de-onde-voce-e',
   'Países, nacionalidades e como falar de onde você vem em inglês.',
+  'english',
   'beginner',
   3,
   18,
@@ -255,6 +259,7 @@ INSERT INTO lessons (title, slug, description, level, "order", duration, publish
   'Rotina Diária',
   'rotina-diaria',
   'Vocabulário essencial para descrever seu dia a dia em inglês.',
+  'english',
   'beginner',
   4,
   20,
@@ -345,4 +350,448 @@ INSERT INTO lessons (title, slug, description, level, "order", duration, publish
       }
     ]
   }'
-);
+),
+
+-- Lesson 5: Espanhol — Saudações e Apresentações
+(
+  'Espanhol: Saudações e Apresentações',
+  'espanhol-saudacoes-e-apresentacoes',
+  'Diga olá, pergunte o nome e apresente-se em espanhol.',
+  'spanish',
+  'beginner',
+  5,
+  15,
+  true,
+  '{
+    "objective": "Aprender a cumprimentar, perguntar o nome e se apresentar em espanhol.",
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Saudações em Espanhol"
+      },
+      {
+        "type": "paragraph",
+        "text": "O espanhol é parecido com o português, mas tem expressões próprias para cumprimentar e se apresentar. Repare na pontuação: as perguntas abrem com ¿ e as exclamações com ¡."
+      },
+      {
+        "type": "vocabulary",
+        "items": [
+          {"word": "¡Hola!", "meaning": "Olá!", "example": "¡Hola! ¿Cómo estás?"},
+          {"word": "Buenos días", "meaning": "Bom dia", "example": "Buenos días, ¿cómo estás?"},
+          {"word": "Buenas tardes", "meaning": "Boa tarde", "example": "Buenas tardes, me llamo Ana."},
+          {"word": "Buenas noches", "meaning": "Boa noite", "example": "Buenas noches, hasta mañana."},
+          {"word": "Me llamo", "meaning": "Meu nome é", "example": "Me llamo Pedro."},
+          {"word": "Mucho gusto", "meaning": "Prazer em conhecê-lo", "example": "Mucho gusto, soy Ana."}
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Frases para se apresentar"
+      },
+      {
+        "type": "list",
+        "items": [
+          "¿Cómo te llamas? — Como você se chama?",
+          "¿De dónde eres? — De onde você é?",
+          "Soy de Brasil. — Sou do Brasil.",
+          "Encantado / Encantada — Prazer (dito por homem / por mulher)"
+        ]
+      },
+      {
+        "type": "example",
+        "target": "¡Hola! Me llamo Ana y soy de Brasil.",
+        "portuguese": "Olá! Meu nome é Ana e sou do Brasil."
+      },
+      {
+        "type": "example",
+        "target": "Mucho gusto, ¿cómo estás?",
+        "portuguese": "Prazer em conhecê-lo, como você está?"
+      },
+      {
+        "type": "exercise",
+        "question": "Qual expressão você usa ao chegar a um lugar pela manhã?",
+        "options": [
+          "Buenas noches",
+          "Buenos días",
+          "Buenas tardes",
+          "Hasta luego"
+        ],
+        "correct": 1
+      }
+    ]
+  }'
+),
+
+-- Lesson 6: Espanhol — No Restaurante
+(
+  'Espanhol: No Restaurante',
+  'espanhol-no-restaurante',
+  'Peça comida e bebida em espanhol com educação.',
+  'spanish',
+  'beginner',
+  6,
+  15,
+  true,
+  '{
+    "objective": "Aprender vocabulário para pedir comida e bebida em um restaurante em espanhol.",
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "No Restaurante"
+      },
+      {
+        "type": "paragraph",
+        "text": "Pedir em espanhol fica fácil com algumas fórmulas de cortesia. Use por favor e gracias para ser educado com garçons e atendentes."
+      },
+      {
+        "type": "vocabulary",
+        "items": [
+          {"word": "la carta", "meaning": "o cardápio", "example": "¿Me trae la carta, por favor?"},
+          {"word": "la cuenta", "meaning": "a conta", "example": "La cuenta, por favor."},
+          {"word": "el menú", "meaning": "o menu", "example": "¿Puedo ver el menú?"},
+          {"word": "el agua", "meaning": "a água", "example": "El agua está fría."},
+          {"word": "Quisiera", "meaning": "Eu gostaria", "example": "Quisiera un café, por favor."},
+          {"word": "la propina", "meaning": "a gorjeta", "example": "¿La propina está incluida?"}
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Frases úteis"
+      },
+      {
+        "type": "list",
+        "items": [
+          "¿Qué desea? — O que você deseja?",
+          "Para beber... — Para beber...",
+          "Soy vegetariano / vegetariana — Sou vegetariano / vegetariana",
+          "Está delicioso — Está delicioso"
+        ]
+      },
+      {
+        "type": "example",
+        "target": "¿Me trae la carta, por favor?",
+        "portuguese": "Você me traz o cardápio, por favor?"
+      },
+      {
+        "type": "example",
+        "target": "Quisiera una sopa y un vaso de agua.",
+        "portuguese": "Eu gostaria de uma sopa e um copo de água."
+      },
+      {
+        "type": "exercise",
+        "question": "Como você pede a conta em espanhol?",
+        "options": [
+          "La cuenta, por favor.",
+          "La carta, por favor.",
+          "El menú, por favor.",
+          "Buenas noches."
+        ],
+        "correct": 0
+      }
+    ]
+  }'
+),
+
+-- Lesson 7: Francês — Saudações e Apresentações
+(
+  'Francês: Saudações e Apresentações',
+  'frances-saudacoes-e-apresentacoes',
+  'Cumprimente e apresente-se em francês com expressões do dia a dia.',
+  'french',
+  'beginner',
+  7,
+  15,
+  true,
+  '{
+    "objective": "Aprender a cumprimentar, perguntar o nome e se apresentar em francês.",
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Saudações em Francês"
+      },
+      {
+        "type": "paragraph",
+        "text": "Em francês, o cumprimento muda conforme o horário e a formalidade. Para perguntar o nome, use ''Comment tu t''appelles ?'' (informal) ou ''Comment vous appelez-vous ?'' (formal)."
+      },
+      {
+        "type": "vocabulary",
+        "items": [
+          {"word": "Bonjour", "meaning": "Olá / Bom dia", "example": "Bonjour, comment ça va ?"},
+          {"word": "Bonsoir", "meaning": "Boa noite (ao chegar)", "example": "Bonsoir, madame."},
+          {"word": "Bonne nuit", "meaning": "Boa noite (ao dormir)", "example": "Bonne nuit, à demain !"},
+          {"word": "Je m''appelle", "meaning": "Meu nome é", "example": "Je m''appelle Ana."},
+          {"word": "Enchanté", "meaning": "Prazer em conhecer", "example": "Enchanté, je m''appelle Pedro."},
+          {"word": "Comment ça va ?", "meaning": "Como vai você?", "example": "Salut ! Comment ça va ?"}
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Frases para se apresentar"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Salut ! — Oi! (informal)",
+          "Comment tu t''appelles ? — Como você se chama? (informal)",
+          "Je viens du Brésil. — Eu venho do Brasil.",
+          "Au revoir ! — Tchau! / Até logo!"
+        ]
+      },
+      {
+        "type": "example",
+        "target": "Bonjour ! Je m''appelle Ana et je suis brésilienne.",
+        "portuguese": "Olá! Meu nome é Ana e eu sou brasileira."
+      },
+      {
+        "type": "example",
+        "target": "Comment ça va ? Je vais très bien, merci !",
+        "portuguese": "Como vai você? Eu vou muito bem, obrigado!"
+      },
+      {
+        "type": "exercise",
+        "question": "Como você pergunta o nome de alguém de forma informal em francês?",
+        "options": [
+          "Comment tu t''appelles ?",
+          "Comment allez-vous ?",
+          "Quel âge as-tu ?",
+          "Où habites-tu ?"
+        ],
+        "correct": 0
+      }
+    ]
+  }'
+),
+
+-- Lesson 8: Francês — No Café
+(
+  'Francês: No Café',
+  'frances-no-cafe',
+  'Peça um café, um croissant e agradeça em francês.',
+  'french',
+  'beginner',
+  8,
+  12,
+  true,
+  '{
+    "objective": "Aprender a pedir comidas e bebidas em um café francês.",
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "No Café"
+      },
+      {
+        "type": "paragraph",
+        "text": "Para pedir com educação, use ''Je voudrais...'' (Eu gostaria de...) e termine com ''s''il vous plaît'' (por favor)."
+      },
+      {
+        "type": "vocabulary",
+        "items": [
+          {"word": "un café", "meaning": "um café", "example": "Je voudrais un café, s''il vous plaît."},
+          {"word": "un croissant", "meaning": "um croissant", "example": "Je prends un croissant."},
+          {"word": "l''eau", "meaning": "a água", "example": "De l''eau, s''il vous plaît."},
+          {"word": "Je voudrais", "meaning": "Eu gostaria", "example": "Je voudrais un thé."},
+          {"word": "s''il vous plaît", "meaning": "por favor", "example": "Un café, s''il vous plaît."},
+          {"word": "Merci beaucoup", "meaning": "Muito obrigado", "example": "Merci beaucoup, madame !"}
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Expressões úteis"
+      },
+      {
+        "type": "list",
+        "items": [
+          "L''addition, s''il vous plaît. — A conta, por favor.",
+          "C''est combien ? — Quanto custa?",
+          "Je voudrais un thé. — Eu gostaria de um chá.",
+          "Bon appétit ! — Bom apetite!"
+        ]
+      },
+      {
+        "type": "example",
+        "target": "Bonjour, je voudrais un café et un croissant.",
+        "portuguese": "Olá, eu gostaria de um café e um croissant."
+      },
+      {
+        "type": "example",
+        "target": "L''addition, s''il vous plaît.",
+        "portuguese": "A conta, por favor."
+      },
+      {
+        "type": "exercise",
+        "question": "Como você pede a conta em um café francês?",
+        "options": [
+          "L''addition, s''il vous plaît.",
+          "Le menu, s''il vous plaît.",
+          "Bon appétit !",
+          "Je voudrais un croissant."
+        ],
+        "correct": 0
+      }
+    ]
+  }'
+),
+
+-- Lesson 9: Mandarim — Saudações e Apresentações
+(
+  'Mandarim: Saudações e Apresentações',
+  'mandarim-saudacoes-e-apresentacoes',
+  'Aprenda a dizer olá, obrigado e seu nome em mandarim, com pinyin.',
+  'mandarin',
+  'beginner',
+  9,
+  15,
+  true,
+  '{
+    "objective": "Aprender saudações, agradecer e dizer o próprio nome em mandarim.",
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Primeiras palavras em Mandarim"
+      },
+      {
+        "type": "paragraph",
+        "text": "O mandarim usa caracteres (hanzi) e não separa palavras com espaços. O pinyin, com marcas de tom, ajuda na pronúncia — e você pode responder aos exercícios com caracteres ou pinyin, sem precisar digitar os tons."
+      },
+      {
+        "type": "vocabulary",
+        "items": [
+          {"word": "你好", "meaning": "Olá", "romanization": "nǐ hǎo", "example": "你好！", "exampleRomanization": "Nǐ hǎo!"},
+          {"word": "谢谢", "meaning": "Obrigado", "romanization": "xièxie", "example": "谢谢！", "exampleRomanization": "Xièxie!"},
+          {"word": "再见", "meaning": "Tchau / Até logo", "romanization": "zàijiàn", "example": "再见！", "exampleRomanization": "Zàijiàn!"},
+          {"word": "我叫", "meaning": "Eu me chamo", "romanization": "wǒ jiào", "example": "我叫安娜。", "exampleRomanization": "Wǒ jiào Ānnà."},
+          {"word": "你叫什么名字", "meaning": "Qual é o seu nome?", "romanization": "nǐ jiào shénme míngzi", "example": "你叫什么名字？", "exampleRomanization": "Nǐ jiào shénme míngzi?"},
+          {"word": "很高兴认识你", "meaning": "Prazer em conhecê-lo", "romanization": "hěn gāoxìng rènshi nǐ", "example": "很高兴认识你！", "exampleRomanization": "Hěn gāoxìng rènshi nǐ!"}
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Diálogo de apresentação"
+      },
+      {
+        "type": "list",
+        "items": [
+          "nǐ hǎo (你好) — olá",
+          "xièxie (谢谢) — obrigado",
+          "zàijiàn (再见) — tchau / até logo",
+          "wǒ (我) — eu; nǐ (你) — você"
+        ]
+      },
+      {
+        "type": "example",
+        "target": "你好！你叫什么名字？",
+        "targetRomanization": "Nǐ hǎo! Nǐ jiào shénme míngzi?",
+        "portuguese": "Olá! Qual é o seu nome?"
+      },
+      {
+        "type": "example",
+        "target": "我叫安娜。很高兴认识你！",
+        "targetRomanization": "Wǒ jiào Ānnà. Hěn gāoxìng rènshi nǐ!",
+        "portuguese": "Eu me chamo Ana. Prazer em conhecê-lo!"
+      },
+      {
+        "type": "exercise",
+        "question": "Qual é a forma correta de perguntar o nome de alguém em mandarim?",
+        "options": [
+          "你叫什么名字？",
+          "我叫安娜。",
+          "很高兴认识你！",
+          "再见！"
+        ],
+        "correct": 0
+      }
+    ]
+  }'
+),
+
+-- Lesson 10: Mandarim — Números e Compras
+(
+  'Mandarim: Números e Compras',
+  'mandarim-numeros-e-compras',
+  'Conte de um a cinco e pergunte os preços em mandarim.',
+  'mandarin',
+  'beginner',
+  10,
+  15,
+  true,
+  '{
+    "objective": "Aprender os números de um a cinco e frases para perguntar preços em mandarim.",
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Números de 1 a 5"
+      },
+      {
+        "type": "paragraph",
+        "text": "Os números em mandarim são simples e muito usados no dia a dia. Lembre-se: você pode responder usando caracteres ou pinyin, com ou sem tons."
+      },
+      {
+        "type": "vocabulary",
+        "items": [
+          {"word": "一", "meaning": "um (1)", "romanization": "yī", "example": "我要一杯茶。", "exampleRomanization": "Wǒ yào yī bēi chá."},
+          {"word": "二", "meaning": "dois (2)", "romanization": "èr", "example": "二加三等于五。", "exampleRomanization": "Èr jiā sān děngyú wǔ."},
+          {"word": "三", "meaning": "três (3)", "romanization": "sān", "example": "我要三杯茶。", "exampleRomanization": "Wǒ yào sān bēi chá."},
+          {"word": "四", "meaning": "quatro (4)", "romanization": "sì", "example": "我有四本书。", "exampleRomanization": "Wǒ yǒu sì běn shū."},
+          {"word": "五", "meaning": "cinco (5)", "romanization": "wǔ", "example": "五块钱。", "exampleRomanization": "Wǔ kuài qián."}
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Perguntando o preço"
+      },
+      {
+        "type": "vocabulary",
+        "items": [
+          {"word": "多少钱", "meaning": "Quanto custa?", "romanization": "duōshao qián", "example": "这个多少钱？", "exampleRomanization": "Zhège duōshao qián?"},
+          {"word": "我要", "meaning": "Eu quero", "romanization": "wǒ yào", "example": "我要这个。", "exampleRomanization": "Wǒ yào zhège."},
+          {"word": "太贵了", "meaning": "Muito caro", "romanization": "tài guì le", "example": "太贵了！", "exampleRomanization": "Tài guì le!"}
+        ]
+      },
+      {
+        "type": "list",
+        "items": [
+          "yī (一) — um; èr (二) — dois; sān (三) — três",
+          "sì (四) — quatro; wǔ (五) — cinco",
+          "zhège (这个) — este / isto",
+          "kuài (块) — unidade monetária (yuan)"
+        ]
+      },
+      {
+        "type": "example",
+        "target": "一加一等于二。",
+        "targetRomanization": "Yī jiā yī děngyú èr.",
+        "portuguese": "Um mais um é igual a dois."
+      },
+      {
+        "type": "example",
+        "target": "这个多少钱？",
+        "targetRomanization": "Zhège duōshao qián?",
+        "portuguese": "Quanto custa isto?"
+      },
+      {
+        "type": "exercise",
+        "question": "Como você pergunta \"Quanto custa isto?\" em mandarim?",
+        "options": [
+          "这个多少钱？",
+          "我要这个。",
+          "太贵了！",
+          "你叫什么名字？"
+        ],
+        "correct": 0
+      }
+    ]
+  }'
+)
+ON CONFLICT (slug) DO NOTHING;

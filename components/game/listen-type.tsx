@@ -2,39 +2,34 @@
 
 import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Volume2, RotateCcw, CheckCircle2, XCircle } from "lucide-react";
+import { Volume2, RotateCcw } from "lucide-react";
+import { isAnswerCorrect } from "@/lib/game/engine";
+import { getLanguage } from "@/lib/languages";
+import { speakText } from "@/lib/speech";
 
 interface Props {
   question: string;
   sentence: string;
   correct: string;
+  language?: string;
+  accept?: string[];
   hint?: string;
   onAnswer: (correct: boolean) => void;
 }
 
-export default function ListenType({ question, sentence, correct, hint, onAnswer }: Props) {
+export default function ListenType({ question, sentence, correct, language, accept, hint, onAnswer }: Props) {
   const [answer, setAnswer] = useState("");
   const [answered, setAnswered] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const lang = getLanguage(language);
+  const isMandarin = lang.code === "mandarin";
+  const isCorrect = isAnswerCorrect(answer, correct, accept);
 
-  function normalize(s: string) {
-    return s.trim().toLowerCase().replace(/[.,!?;:]/g, "");
-  }
-  const isCorrect = normalize(answer) === normalize(correct);
-
-  function speak() {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(sentence);
-    u.lang = "en-US";
-    u.rate = 0.85;
-    u.onstart = () => setPlaying(true);
-    u.onend = () => setPlaying(false);
-    window.speechSynthesis.speak(u);
-  }
-
-  function replay() {
-    speak();
+  function speak(rate = 0.85) {
+    speakText(sentence, lang.speechLang, rate, {
+      onStart: () => setPlaying(true),
+      onEnd: () => setPlaying(false),
+    });
   }
 
   const handleSubmit = useCallback(() => {
@@ -50,7 +45,8 @@ export default function ListenType({ question, sentence, correct, hint, onAnswer
       {/* Speaker button */}
       <div className="flex justify-center">
         <button
-          onClick={speak}
+          onClick={() => speak()}
+          aria-label="Ouvir áudio"
           className="w-24 h-24 rounded-full bg-primary/10 border-2 border-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
         >
           <Volume2 className={`h-10 w-10 text-primary ${playing ? "animate-pulse" : ""}`} />
@@ -59,11 +55,11 @@ export default function ListenType({ question, sentence, correct, hint, onAnswer
 
       {!answered && (
         <div className="flex justify-center gap-3">
-          <Button variant="outline" onClick={replay} className="h-10 px-4 text-sm border-border">
+          <Button variant="outline" onClick={() => speak()} className="h-10 px-4 text-sm border-border">
             <RotateCcw className="h-4 w-4 mr-1.5" />
             Ouvir novamente
           </Button>
-          <Button variant="outline" onClick={speak} className="h-10 px-4 text-sm border-border">
+          <Button variant="outline" onClick={() => speak(0.55)} className="h-10 px-4 text-sm border-border">
             <Volume2 className="h-4 w-4 mr-1.5" />
             Falar mais devagar
           </Button>
@@ -76,10 +72,16 @@ export default function ListenType({ question, sentence, correct, hint, onAnswer
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-          placeholder="Digite o que você ouviu..."
+          placeholder={isMandarin ? "Digite em caracteres ou pinyin..." : "Digite o que você ouviu..."}
           className="w-full h-14 px-5 rounded-xl bg-surface border border-border text-foreground text-lg font-semibold placeholder:text-muted focus:outline-none focus:border-primary transition-colors"
           autoFocus
         />
+      )}
+
+      {hint && !answered && isMandarin && (
+        <p className="text-xs text-muted text-center">
+          Dica: você pode responder com caracteres (你好) ou pinyin (ni hao).
+        </p>
       )}
 
       {answered && (

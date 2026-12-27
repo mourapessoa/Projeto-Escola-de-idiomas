@@ -2,11 +2,31 @@
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, BookOpen, Lightbulb } from "lucide-react";
+import { ArrowRight, BookOpen, Lightbulb, Volume2 } from "lucide-react";
+import { getLanguage } from "@/lib/languages";
+import { speakText } from "@/lib/speech";
+
+interface VocabularyItemBlock {
+  word: string;
+  meaning: string;
+  example?: string;
+  romanization?: string;
+  exampleRomanization?: string;
+}
+
+interface ExampleData {
+  target?: string;
+  /** Romanização opcional da frase (ex.: pinyin com tons) */
+  targetRomanization?: string;
+  /** Compatibilidade com lições antigas de inglês */
+  english?: string;
+  portuguese: string;
+}
 
 interface Props {
   title: string;
   description?: string | null;
+  language?: string;
   content: {
     objective?: string;
     blocks: Array<{ type: string; [key: string]: unknown }>;
@@ -31,7 +51,29 @@ function ParagraphBlock({ block }: { block: { text: string } }) {
   );
 }
 
-function VocabularyBlock({ block }: { block: { items: Array<{ word: string; meaning: string; example?: string }> } }) {
+function SpeakButton({ text, lang, label }: { text: string; lang: string; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={() => speakText(text, lang)}
+      aria-label={label}
+      title={label}
+      className="flex-shrink-0 h-9 w-9 rounded-lg bg-background border border-border flex items-center justify-center text-primary hover:bg-primary-light transition-colors"
+    >
+      <Volume2 className="h-4 w-4" />
+    </button>
+  );
+}
+
+function VocabularyBlock({
+  block,
+  speechLang,
+  languageLabel,
+}: {
+  block: { items: VocabularyItemBlock[] };
+  speechLang: string;
+  languageLabel: string;
+}) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-11">
       {block.items.map((item, i) => (
@@ -39,11 +81,26 @@ function VocabularyBlock({ block }: { block: { items: Array<{ word: string; mean
           key={i}
           className="bg-surface border border-border rounded-xl p-4 hover:border-primary/30 transition-colors"
         >
-          <p className="text-lg font-extrabold text-primary mb-1">{item.word}</p>
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <div className="min-w-0">
+              <p className="text-lg font-extrabold text-primary break-words">{item.word}</p>
+              {item.romanization && (
+                <p className="text-sm font-semibold text-accent-hover">{item.romanization}</p>
+              )}
+            </div>
+            <SpeakButton
+              text={item.word}
+              lang={speechLang}
+              label={`Ouvir "${item.word}" em ${languageLabel.toLowerCase()}`}
+            />
+          </div>
           <p className="text-sm text-muted mb-2">{item.meaning}</p>
           {item.example && (
             <div className="bg-background rounded-lg px-3 py-2 border border-border">
               <p className="text-sm text-foreground italic">{item.example}</p>
+              {item.exampleRomanization && (
+                <p className="text-xs text-accent-hover mt-1">{item.exampleRomanization}</p>
+              )}
             </div>
           )}
         </div>
@@ -52,17 +109,46 @@ function VocabularyBlock({ block }: { block: { items: Array<{ word: string; mean
   );
 }
 
-function ExampleBlock({ block }: { block: { english: string; portuguese: string } }) {
+function ExampleBlock({
+  block,
+  speechLang,
+  languageLabel,
+}: {
+  block: ExampleData;
+  speechLang: string;
+  languageLabel: string;
+}) {
+  const target = block.target ?? block.english ?? "";
   return (
     <div className="pl-11">
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="px-4 py-3 border-b border-border bg-primary/5">
-          <span className="text-xs font-bold text-primary uppercase tracking-wider">English</span>
-          <p className="text-base text-foreground font-semibold mt-1">{block.english}</p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-primary uppercase tracking-wider">
+              {languageLabel}
+            </span>
+            <button
+              type="button"
+              onClick={() => speakText(target, speechLang)}
+              aria-label={`Ouvir exemplo em ${languageLabel.toLowerCase()}`}
+              title="Ouvir exemplo"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-primary hover:bg-primary-light transition-colors"
+            >
+              <Volume2 className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="text-base text-foreground font-semibold mt-1 whitespace-pre-line">
+            {target}
+          </p>
+          {block.targetRomanization && (
+            <p className="text-sm font-semibold text-accent-hover mt-1 whitespace-pre-line">
+              {block.targetRomanization}
+            </p>
+          )}
         </div>
         <div className="px-4 py-3 bg-surface">
           <span className="text-xs font-bold text-muted uppercase tracking-wider">Português</span>
-          <p className="text-base text-muted mt-1">{block.portuguese}</p>
+          <p className="text-base text-muted mt-1 whitespace-pre-line">{block.portuguese}</p>
         </div>
       </div>
     </div>
@@ -84,21 +170,21 @@ function ListBlock({ block }: { block: { items: string[]; ordered?: boolean } })
   );
 }
 
-export default function LessonTeach({ title, description, content, onContinue }: Props) {
+export default function LessonTeach({ title, description, language, content, onContinue }: Props) {
+  const lang = getLanguage(language);
   const blocks = content.blocks;
-  const tipBlocks = blocks.filter(
-    (b) => b.type === "paragraph" && ((b as unknown as { text: string }).text)?.toLowerCase().includes("dica:")
-  );
-  const mainBlocks = blocks.filter(
-    (b) => !(b.type === "paragraph" && ((b as unknown as { text: string }).text)?.toLowerCase().includes("dica:"))
-  );
+  const isTip = (block: { type: string; [key: string]: unknown }) =>
+    block.type === "paragraph" &&
+    String((block as { text?: string }).text ?? "").toLowerCase().includes("dica:");
+  const tipBlocks = blocks.filter(isTip);
+  const mainBlocks = blocks.filter((block) => !isTip(block));
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <div className="max-w-2xl mx-auto px-4 py-8 w-full flex-1">
         <div className="mb-8">
           <Badge variant="secondary" className="mb-3 text-sm font-semibold bg-surface border-border text-primary">
-            Aprenda
+            Aprenda {lang.label.toLowerCase()}
           </Badge>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">{title}</h1>
           {description && <p className="text-base text-muted">{description}</p>}
@@ -112,11 +198,30 @@ export default function LessonTeach({ title, description, content, onContinue }:
               case "paragraph":
                 return <ParagraphBlock key={i} block={block as unknown as { text: string }} />;
               case "vocabulary":
-                return <VocabularyBlock key={i} block={block as unknown as { items: Array<{ word: string; meaning: string; example?: string }> }} />;
+                return (
+                  <VocabularyBlock
+                    key={i}
+                    block={block as unknown as { items: VocabularyItemBlock[] }}
+                    speechLang={lang.speechLang}
+                    languageLabel={lang.label}
+                  />
+                );
               case "example":
-                return <ExampleBlock key={i} block={block as unknown as { english: string; portuguese: string }} />;
+                return (
+                  <ExampleBlock
+                    key={i}
+                    block={block as unknown as ExampleData}
+                    speechLang={lang.speechLang}
+                    languageLabel={lang.label}
+                  />
+                );
               case "list":
-                return <ListBlock key={i} block={block as unknown as { items: string[]; ordered?: boolean }} />;
+                return (
+                  <ListBlock
+                    key={i}
+                    block={block as unknown as { items: string[]; ordered?: boolean }}
+                  />
+                );
               default:
                 return null;
             }

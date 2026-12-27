@@ -5,12 +5,15 @@ import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/types/database";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { DEFAULT_LANGUAGE, type LanguageCode } from "@/lib/languages";
 
 interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
   signOut: () => Promise<void>;
+  /** Atualiza o idioma em estudo do aluno (otimista, com rollback em caso de erro). */
+  updateLearningLanguage: (language: LanguageCode) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -18,6 +21,7 @@ const AuthContext = createContext<AuthContextType>({
   profile: null,
   loading: true,
   signOut: async () => {},
+  updateLearningLanguage: async () => {},
 });
 
 export function useAuth() {
@@ -89,8 +93,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
   };
 
+  const updateLearningLanguage = async (language: LanguageCode) => {
+    if (!user) return;
+    const previous = profile?.learning_language ?? DEFAULT_LANGUAGE;
+    setProfile((current) =>
+      current ? { ...current, learning_language: language } : current
+    );
+
+    const { error } = await getSupabase()
+      .from("profiles")
+      .update({ learning_language: language })
+      .eq("id", user.id);
+
+    if (error) {
+      setProfile((current) =>
+        current ? { ...current, learning_language: previous } : current
+      );
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signOut }}>
+    <AuthContext.Provider
+      value={{ user, profile, loading, signOut, updateLearningLanguage }}
+    >
       {children}
     </AuthContext.Provider>
   );

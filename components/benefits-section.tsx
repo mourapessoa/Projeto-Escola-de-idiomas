@@ -25,8 +25,9 @@ const benefits = [
   {
     icon: Zap,
     title: "Vocabulário do dia a dia",
-    description: "Aprenda o inglês que as pessoas realmente usam, não o de livro didático.",
-    stat: "PT + EN",
+    description:
+      "Inglês, espanhol, francês e mandarim: aprenda o que as pessoas realmente usam, sempre a partir do português.",
+    stat: "4 idiomas",
     statLabel: "com exemplos práticos",
   },
   {

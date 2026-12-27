@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import Spinner from "@/components/ui/spinner";
 import Link from "next/link";
 import type { Lesson, Profile } from "@/types/database";
+import { getLanguage, getLevelLabel } from "@/lib/languages";
 import { UserPlus } from "lucide-react";
 
 export default function AdminDashboardPage() {
@@ -124,7 +125,9 @@ export default function AdminDashboardPage() {
                     <p className="font-medium text-foreground">
                       {lesson.title}
                     </p>
-                    <p className="text-sm text-muted">{lesson.level}</p>
+                    <p className="text-sm text-muted">
+                      {getLanguage(lesson.language).label} · {getLevelLabel(lesson.level)}
+                    </p>
                   </div>
                 </div>
                 <span

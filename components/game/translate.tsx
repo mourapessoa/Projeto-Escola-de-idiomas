@@ -2,24 +2,35 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, XCircle, Lightbulb } from "lucide-react";
+import { Lightbulb } from "lucide-react";
+import { isAnswerCorrect } from "@/lib/game/engine";
+import { getLanguage } from "@/lib/languages";
 
 interface Props {
   question: string;
+  /** Texto em português a ser traduzido (enviado pelo motor) */
+  prompt?: string;
+  language?: string;
   correct: string;
+  accept?: string[];
   hint?: string;
   onAnswer: (correct: boolean) => void;
 }
 
-export default function Translate({ question, correct, hint, onAnswer }: Props) {
+function extractPrompt(question: string): string {
+  return question
+    .replace(/^Como se diz\s+/, "")
+    .replace(/\s+em\s+[^?]+\?$/, "")
+    .replace(/^"|"$/g, "");
+}
+
+export default function Translate({ question, prompt, language, correct, accept, hint, onAnswer }: Props) {
   const [answer, setAnswer] = useState("");
   const [answered, setAnswered] = useState(false);
   const [showHint, setShowHint] = useState(false);
-
-  function normalize(s: string) {
-    return s.trim().toLowerCase().replace(/[.,!?;:]/g, "");
-  }
-  const isCorrect = normalize(answer) === normalize(correct);
+  const lang = getLanguage(language);
+  const promptText = prompt ?? extractPrompt(question);
+  const isCorrect = isAnswerCorrect(answer, correct, accept);
 
   function handleSubmit() {
     if (!answer.trim()) return;
@@ -32,8 +43,8 @@ export default function Translate({ question, correct, hint, onAnswer }: Props) 
       <h2 className="text-xl font-extrabold text-foreground">{question}</h2>
 
       <div className="bg-surface border border-border rounded-xl p-5 text-center">
-        <p className="text-sm text-muted mb-1">Escreva em inglês:</p>
-        <p className="text-2xl font-extrabold text-foreground">{question.replace("Como se diz ", "").replace(" em inglês?", "")}</p>
+        <p className="text-sm text-muted mb-1">Escreva {lang.questionLabel}:</p>
+        <p className="text-2xl font-extrabold text-foreground">{promptText}</p>
       </div>
 
       {!answered && (

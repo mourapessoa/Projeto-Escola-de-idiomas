@@ -60,7 +60,12 @@ function VocabularyBlock({ block }: { block: Extract<ContentBlock, { type: "voca
 function ExampleBlock({ block }: { block: Extract<ContentBlock, { type: "example" }> }) {
   return (
     <div className="mb-4 p-4 bg-primary-light/50 rounded-lg border-l-4 border-primary">
-      <p className="text-foreground font-medium">{block.english}</p>
+      <p className="text-foreground font-medium">{block.target ?? block.english}</p>
+      {block.targetRomanization && (
+        <p className="text-accent-foreground text-sm font-semibold mt-0.5">
+          {block.targetRomanization}
+        </p>
+      )}
       <p className="text-muted text-sm mt-1">{block.portuguese}</p>
     </div>
   );

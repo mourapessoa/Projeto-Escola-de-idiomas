@@ -15,6 +15,7 @@ import WordOrder from "./word-order";
 import ListenType from "./listen-type";
 import LessonTeach from "./lesson-teach";
 import { type Exercise, generateExercisesFromContent } from "@/lib/game/engine";
+import { getLanguage, getLevelLabel, type LanguageCode } from "@/lib/languages";
 import Link from "next/link";
 
 type GamePhase = "start" | "teaching" | "playing" | "summary" | "gameover";
@@ -25,12 +26,14 @@ interface Props {
     title: string;
     level: string;
     description: string | null;
+    language: LanguageCode;
     content: { objective?: string; blocks: Array<{ type: string; [key: string]: unknown }> };
   };
 }
 
 export default function LessonGame({ lesson }: Props) {
   const { user } = useAuth();
+  const language = getLanguage(lesson.language);
   const [phase, setPhase] = useState<GamePhase>("start");
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -62,7 +65,7 @@ export default function LessonGame({ lesson }: Props) {
   }
 
   function startExercises() {
-    const exs = generateExercisesFromContent(lesson.content, lesson.id);
+    const exs = generateExercisesFromContent(lesson.content, lesson.id, lesson.language);
     setExercises(exs);
     setCurrentIndex(0);
     setHearts(3);
@@ -215,7 +218,7 @@ export default function LessonGame({ lesson }: Props) {
       <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md text-center">
           <Badge variant="secondary" className="mb-4 text-sm font-semibold bg-surface border-border text-primary">
-            {lesson.level}
+            {language.label} · {getLevelLabel(lesson.level)}
           </Badge>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground mb-3">{lesson.title}</h1>
           {lesson.description && (
@@ -270,6 +273,7 @@ export default function LessonGame({ lesson }: Props) {
       <LessonTeach
         title={lesson.title}
         description={lesson.description}
+        language={lesson.language}
         content={lesson.content}
         onContinue={startExercises}
       />
@@ -501,6 +505,7 @@ export default function LessonGame({ lesson }: Props) {
             question={currentExercise.question}
             sentence={currentExercise.sentence || ""}
             correct={currentExercise.correct as string}
+            accept={currentExercise.accept}
             hint={currentExercise.hint}
             onAnswer={handleAnswer}
           />
@@ -509,7 +514,10 @@ export default function LessonGame({ lesson }: Props) {
         {currentExercise?.type === "translate" && (
           <Translate
             question={currentExercise.question}
+            prompt={currentExercise.prompt}
+            language={lesson.language}
             correct={currentExercise.correct as string}
+            accept={currentExercise.accept}
             hint={currentExercise.hint}
             onAnswer={handleAnswer}
           />
@@ -530,6 +538,8 @@ export default function LessonGame({ lesson }: Props) {
           <WordOrder
             question={currentExercise.question}
             correct={currentExercise.correct as string}
+            tokens={currentExercise.tokens}
+            joinWith={currentExercise.joinWith}
             hint={currentExercise.hint}
             onAnswer={handleAnswer}
           />
@@ -540,6 +550,8 @@ export default function LessonGame({ lesson }: Props) {
             question={currentExercise.question}
             sentence={currentExercise.sentence || currentExercise.correct as string}
             correct={currentExercise.correct as string}
+            language={lesson.language}
+            accept={currentExercise.accept}
             hint={currentExercise.hint}
             onAnswer={handleAnswer}
           />

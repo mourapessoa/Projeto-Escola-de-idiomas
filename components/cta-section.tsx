@@ -33,10 +33,10 @@ export default function CtaSection() {
       <div className="max-w-6xl mx-auto px-4">
         <div className="cta-content bg-surface border border-border rounded-2xl p-8 sm:p-12 text-center max-w-2xl mx-auto">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-            Bora aprender inglês?
+            Bora aprender um novo idioma?
           </h2>
           <p className="mt-4 text-base text-muted leading-relaxed">
-            Estude inglês no seu ritmo, de graça e com o código aberto. Crie sua conta e comece hoje.
+            Estude inglês, espanhol, francês ou mandarim no seu ritmo, de graça e com o código aberto. Crie sua conta e comece hoje.
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3">

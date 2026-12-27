@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,15 +8,31 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { Globe, ArrowRight } from "lucide-react";
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_LIST,
+  isLanguageCode,
+  type LanguageCode,
+} from "@/lib/languages";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [learningLanguage, setLearningLanguage] = useState<LanguageCode>(DEFAULT_LANGUAGE);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("lang");
+    if (isLanguageCode(param)) {
+      // Lê o idioma escolhido na landing page (?lang=spanish)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLearningLanguage(param);
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -25,7 +41,7 @@ export default function SignupPage() {
     const { error: authError } = await createClient().auth.signUp({
       email,
       password,
-      options: { data: { name } },
+      options: { data: { name, learning_language: learningLanguage } },
     });
     if (authError) {
       setError("Algo deu errado. Tenta novamente.");
@@ -40,7 +56,7 @@ export default function SignupPage() {
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/dashboard`,
+        redirectTo: `${window.location.origin}/dashboard?lang=${learningLanguage}`,
       },
     });
     if (error) {
@@ -58,7 +74,7 @@ export default function SignupPage() {
           </div>
           <h1 className="text-3xl font-extrabold text-foreground">Criar Conta</h1>
           <p className="mt-2 text-base text-muted">
-            É grátis e rápido. Vamos nessa?
+            É grátis e rápido. Escolha seu idioma e vamos nessa!
           </p>
         </div>
 
@@ -105,6 +121,49 @@ export default function SignupPage() {
               required
               className="mt-2 h-14 text-lg bg-surface border-border"
             />
+          </div>
+
+          <div>
+            <Label className="text-base font-semibold text-foreground">
+              Qual idioma você quer aprender?
+            </Label>
+            <p className="text-sm text-muted mt-0.5 mb-2">
+              As lições são ensinadas a partir do português. Você pode trocar quando quiser.
+            </p>
+            <div
+              className="grid grid-cols-2 gap-2.5"
+              role="group"
+              aria-label="Idioma que você quer aprender"
+            >
+              {LANGUAGE_LIST.map((lang) => {
+                const active = learningLanguage === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setLearningLanguage(lang.code)}
+                    className={`flex items-center gap-2.5 rounded-xl border px-3 py-3 text-left transition-all ${
+                      active
+                        ? "border-primary bg-primary-light ring-1 ring-primary"
+                        : "border-border bg-surface hover:border-primary/40"
+                    }`}
+                  >
+                    <span
+                      className={`h-9 w-9 flex-shrink-0 rounded-lg border text-xs font-extrabold flex items-center justify-center ${lang.badgeClass}`}
+                    >
+                      {lang.badge}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-base font-bold text-foreground leading-tight">
+                        {lang.label}
+                      </span>
+                      <span className="block text-xs text-muted">{lang.nativeLabel}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>

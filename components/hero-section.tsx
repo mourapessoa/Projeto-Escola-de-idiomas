@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Flame, Star, Trophy } from "lucide-react";
+import { LANGUAGE_LIST } from "@/lib/languages";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function HeroSection() {
   const ref = useRef<HTMLDivElement>(null);
+  const [sampleIndex, setSampleIndex] = useState(0);
+  const sampleLanguage = LANGUAGE_LIST[sampleIndex];
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,14 +46,16 @@ export default function HeroSection() {
             </Badge>
 
             <h1 className="hero-title text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-foreground">
-              Aprenda inglês
+              Aprenda idiomas
               <span className="text-primary"> praticando,</span>
               <br />
               não decorando
             </h1>
 
             <p className="hero-sub mt-5 text-base sm:text-lg text-muted leading-relaxed max-w-xl">
-              Lições curtas de 15 minutos, vocabulário do dia a dia e exercícios interativos. Estude no seu ritmo, de graça.
+              Inglês, espanhol, francês e mandarim — lições curtas de 15 minutos,
+              vocabulário do dia a dia e exercícios interativos. Tudo ensinado a
+              partir do português, no seu ritmo e de graça.
             </p>
 
             <div className="hero-cta mt-8 flex flex-col sm:flex-row gap-3">
@@ -78,7 +83,7 @@ export default function HeroSection() {
               </span>
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                Aprenda no seu ritmo
+                4 idiomas, uma conta
               </span>
             </div>
           </div>
@@ -108,12 +113,35 @@ export default function HeroSection() {
 
               {/* Lição */}
               <div className="bg-background rounded-xl p-4 border border-border">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-semibold text-muted uppercase tracking-wider">Lição Atual</span>
-                  <Badge variant="secondary" className="text-[10px] bg-primary-light text-primary border-0">Listen & Repeat</Badge>
+                  <div className="flex gap-1" role="group" aria-label="Exemplo de lição por idioma">
+                    {LANGUAGE_LIST.map((lang, index) => (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        onClick={() => setSampleIndex(index)}
+                        aria-pressed={index === sampleIndex}
+                        aria-label={`Ver exemplo em ${lang.label.toLowerCase()}`}
+                        title={lang.nativeLabel}
+                        className={`h-6 min-w-7 px-1 rounded-md border text-[10px] font-extrabold transition-all ${
+                          index === sampleIndex
+                            ? lang.badgeClass
+                            : "bg-surface border-border text-muted hover:text-foreground"
+                        }`}
+                      >
+                        {lang.badge}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-sm font-bold text-foreground">&quot;Let&apos;s watch a movie!&quot;</p>
-                <p className="text-xs text-muted mt-1">Ouvir 🎤 Falar</p>
+                <p className="text-sm font-bold text-foreground">{sampleLanguage.sample.text}</p>
+                {sampleLanguage.sample.pronunciation && (
+                  <p className="text-xs font-semibold text-accent mt-0.5">{sampleLanguage.sample.pronunciation}</p>
+                )}
+                <p className="text-xs text-muted mt-1">
+                  {sampleLanguage.sample.translation}
+                </p>
               </div>
 
               <div className="h-px bg-border" />

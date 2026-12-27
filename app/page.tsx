@@ -1,5 +1,6 @@
 import Navbar from "@/components/layout/navbar";
 import HeroSection from "@/components/hero-section";
+import LanguagesSection from "@/components/languages-section";
 import BenefitsSection from "@/components/benefits-section";
 import StepsSection from "@/components/steps-section";
 import CTASection from "@/components/cta-section";
@@ -14,6 +15,7 @@ export default function HomePage() {
 
       <main className="flex-1">
         <HeroSection />
+        <LanguagesSection />
         <BenefitsSection />
         <StepsSection />
         <CTASection />

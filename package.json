@@ -4,11 +4,13 @@
   "private": true,
   "description": "Plataforma gratuita e de código aberto para estudar idiomas",
   "license": "MIT",
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test lib/game/engine.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import Link from "next/link";
 import type { Lesson } from "@/types/database";
+import { LANGUAGE_LIST, getLanguage } from "@/lib/languages";
 
 export default function AdminLessonsPage() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -89,6 +90,11 @@ export default function AdminLessonsPage() {
           searchPlaceholder="Buscar lição..."
           filters={[
             {
+              key: "language",
+              label: "Idioma",
+              options: LANGUAGE_LIST.map((lang) => ({ value: lang.code, label: lang.label })),
+            },
+            {
               key: "published",
               label: "Status",
               options: [
@@ -109,6 +115,10 @@ export default function AdminLessonsPage() {
           columns={[
             { key: "order", label: "#", render: (item) => <span className="font-bold text-primary">#{String(item.order)}</span> },
             { key: "title", label: "Título" },
+            { key: "language", label: "Idioma", render: (item) => {
+              const lang = getLanguage(String(item.language));
+              return <span className={`text-xs font-bold px-2 py-1 rounded-full border whitespace-nowrap ${lang.badgeClass}`}>{lang.label}</span>;
+            }},
             { key: "level", label: "Nível", render: (item) => <span className={`text-xs font-medium px-2 py-1 rounded-full ${levelBadgeVariants[String(item.level)] || ""}`}>{levelLabels[String(item.level)] || String(item.level)}</span> },
             { key: "duration", label: "Duração", render: (item) => <span>{String(item.duration)}min</span> },
             { key: "published", label: "Status", render: (item) => (

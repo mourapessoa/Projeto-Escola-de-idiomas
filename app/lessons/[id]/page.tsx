@@ -8,12 +8,14 @@ import LessonGame from "@/components/game/lesson-game";
 import Spinner from "@/components/ui/spinner";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { LanguageCode } from "@/lib/languages";
 
 interface LessonData {
   id: string;
   title: string;
   level: string;
   description: string | null;
+  language: LanguageCode;
   content: { objective?: string; blocks: Array<{ type: string; [key: string]: unknown }> };
 }
 
@@ -30,7 +32,7 @@ export default function LessonPage() {
       const supabase = createClient();
       const { data } = await supabase
         .from("lessons")
-        .select("id, title, level, description, content")
+        .select("id, title, level, description, language, content")
         .eq("id", params.id)
         .eq("published", true)
         .single();

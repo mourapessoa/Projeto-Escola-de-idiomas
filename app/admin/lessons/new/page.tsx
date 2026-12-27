@@ -7,12 +7,14 @@ import { InputField } from "@/components/ui/input-field";
 import { Button } from "@/components/ui/button";
 import { slugify } from "@/lib/utils";
 import type { LessonLevel } from "@/types/database";
+import { DEFAULT_LANGUAGE, LANGUAGE_LIST, type LanguageCode } from "@/lib/languages";
 
 export default function NewLessonPage() {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [language, setLanguage] = useState<LanguageCode>(DEFAULT_LANGUAGE);
   const [level, setLevel] = useState<LessonLevel>("beginner");
   const [duration, setDuration] = useState("15");
   const [order, setOrder] = useState("1");
@@ -74,6 +76,7 @@ export default function NewLessonPage() {
       title,
       slug,
       description: description || null,
+      language,
       level,
       content: JSON.parse(content),
       duration: Number(duration),
@@ -141,6 +144,30 @@ export default function NewLessonPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label
+              htmlFor="language"
+              className="block text-sm font-medium text-foreground mb-1.5"
+            >
+              Idioma ensinado
+            </label>
+            <select
+              id="language"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+              className="w-full px-3 py-2 border border-border rounded-lg bg-white dark:bg-gray-800 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              {LANGUAGE_LIST.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.label} ({lang.nativeLabel})
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-muted">
+              A lição é ensinada a partir do português.
+            </p>
+          </div>
+
+          <div>
+            <label
               htmlFor="level"
               className="block text-sm font-medium text-foreground mb-1.5"
             >
@@ -157,7 +184,9 @@ export default function NewLessonPage() {
               <option value="advanced">Avançado</option>
             </select>
           </div>
+        </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <InputField
             id="duration"
             label="Duração (min)"
@@ -167,16 +196,16 @@ export default function NewLessonPage() {
             error={errors.duration}
             min="1"
           />
-        </div>
 
-        <InputField
-          id="order"
-          label="Ordem"
-          type="number"
-          value={order}
-          onChange={(e) => setOrder(e.target.value)}
-          min="1"
-        />
+          <InputField
+            id="order"
+            label="Ordem"
+            type="number"
+            value={order}
+            onChange={(e) => setOrder(e.target.value)}
+            min="1"
+          />
+        </div>
 
         <div>
           <label

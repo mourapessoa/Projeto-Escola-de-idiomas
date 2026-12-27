@@ -23,80 +23,93 @@ import {
   Settings,
 } from "lucide-react";
 import { gsap } from "gsap";
-
-interface Profile {
-  total_xp: number;
-  streak: number;
-  level: number;
-}
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_LIST,
+  getLanguage,
+  getLevelLabel,
+  isLanguageCode,
+  type LanguageCode,
+} from "@/lib/languages";
 
 interface Lesson {
   id: string;
   title: string;
   description: string | null;
   level: string;
-  position: number;
-  is_completed?: boolean;
+  language: LanguageCode;
+  published: boolean;
 }
 
 export default function DashboardPage() {
-  const { user, profile, loading: authLoading, signOut } = useAuth();
+  const { user, profile, loading: authLoading, signOut, updateLearningLanguage } = useAuth();
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
+  const [assignedIds, setAssignedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+
+  const profileId = profile?.id;
+  const profileRole = profile?.role;
 
   useEffect(() => {
     if (!authLoading && !user) router.push("/login");
   }, [user, authLoading, router]);
 
+  // Preferência escolhida antes do login com Google (?lang=spanish)
   useEffect(() => {
-    if (!user || !profile) return;
+    if (!profile) return;
+    const params = new URLSearchParams(window.location.search);
+    const preferred = params.get("lang");
+    if (!isLanguageCode(preferred)) return;
+
+    params.delete("lang");
+    const query = params.toString();
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}`
+    );
+
+    if (preferred !== profile.learning_language) {
+      updateLearningLanguage(preferred);
+    }
+  }, [profile, updateLearningLanguage]);
+
+  useEffect(() => {
+    if (!user || !profileId) return;
+    const userId = user.id;
+    const isAdmin = profileRole === "admin";
+
     async function load() {
       const db = createClient();
 
-      let lessonsData: Lesson[] | null = null;
+      // Alunos veem todas as lições publicadas (autoestudo), filtradas por idioma no cliente.
+      // Admins veem todas, inclusive rascunhos.
+      const base = db.from("lessons").select("*").order("order");
+      const { data: lessonsData } = isAdmin
+        ? await base
+        : await base.eq("published", true);
 
-      if (profile!.role === "admin") {
-        // Admins see all lessons
-        const { data } = await db
-          .from("lessons")
-          .select("*")
-          .order("order");
-        lessonsData = data;
-      } else {
-        // Students see only assigned lessons
-        const { data: assignedIds } = await db
-          .from("student_lessons")
-          .select("lesson_id")
-          .eq("student_id", user!.id);
-
-        if (assignedIds && assignedIds.length > 0) {
-          const ids = assignedIds.map((a) => a.lesson_id);
-          const { data } = await db
-            .from("lessons")
-            .select("*")
-            .in("id", ids)
-            .order("order");
-          lessonsData = data;
-        } else {
-          lessonsData = [];
-        }
-      }
+      const { data: assignedData } = await db
+        .from("student_lessons")
+        .select("lesson_id")
+        .eq("student_id", userId);
 
       const { data: progressData } = await db
         .from("lesson_progress")
         .select("lesson_id")
-        .eq("user_id", user!.id)
+        .eq("user_id", userId)
         .eq("completed", true);
 
-      setLessons(lessonsData || []);
-      setCompleted(new Set(progressData?.map((p) => p.lesson_id) || []));
+      setLessons((lessonsData as Lesson[] | null) || []);
+      setAssignedIds(new Set((assignedData || []).map((a) => a.lesson_id)));
+      setCompleted(new Set((progressData || []).map((p) => p.lesson_id)));
       setLoading(false);
     }
     load();
-  }, [user, profile]);
+  }, [user, profileId, profileRole]);
 
   useEffect(() => {
     if (loading || !ref.current) return;
@@ -114,9 +127,15 @@ export default function DashboardPage() {
 
   if (authLoading || !user) return null;
 
-  const totalLessons = lessons.length;
-  const completedCount = completed.size;
-  const progress = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+  const activeLanguageCode: LanguageCode = profile?.learning_language ?? DEFAULT_LANGUAGE;
+  const activeLang = getLanguage(activeLanguageCode);
+  const languageLessons = lessons.filter(
+    (lesson) => (lesson.language ?? DEFAULT_LANGUAGE) === activeLanguageCode
+  );
+  const totalLessons = languageLessons.length;
+  const completedInLanguage = languageLessons.filter((lesson) => completed.has(lesson.id)).length;
+  const progress =
+    totalLessons > 0 ? Math.round((completedInLanguage / totalLessons) * 100) : 0;
 
   const firstName = user.email?.split("@")[0] || "aluno";
 
@@ -130,7 +149,9 @@ export default function DashboardPage() {
               E aí, {firstName}!
             </h1>
             <p className="mt-1.5 text-base text-muted">
-              {profile?.role === "admin" ? "Painel de Administração" : "Vamos continuar sua jornada no inglês?"}
+              {profileRole === "admin"
+                ? "Painel de Administração"
+                : `Vamos continuar sua jornada no ${activeLang.label.toLowerCase()}?`}
             </p>
           </div>
           <Button
@@ -143,8 +164,41 @@ export default function DashboardPage() {
           </Button>
         </div>
 
+        {/* Language picker */}
+        <div className="dash-item mt-6">
+          <p className="text-sm font-semibold text-muted mb-2">Idioma que você está estudando</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Escolher idioma">
+            {LANGUAGE_LIST.map((lang) => {
+              const active = lang.code === activeLanguageCode;
+              return (
+                <button
+                  key={lang.code}
+                  type="button"
+                  aria-pressed={active}
+                  title={lang.nativeLabel}
+                  onClick={() => {
+                    if (!active) updateLearningLanguage(lang.code);
+                  }}
+                  className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold transition-all ${
+                    active
+                      ? "border-primary bg-primary-light text-foreground"
+                      : "border-border bg-surface text-muted hover:border-primary/40 hover:text-foreground"
+                  }`}
+                >
+                  <span
+                    className={`h-6 min-w-8 px-1.5 rounded-md border text-[11px] font-extrabold flex items-center justify-center ${lang.badgeClass}`}
+                  >
+                    {lang.badge}
+                  </span>
+                  {lang.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Admin Quick Links */}
-        {profile?.role === "admin" && (
+        {profileRole === "admin" && (
           <div className="dash-item mt-6">
             <Card className="border-primary/30 bg-primary-light">
               <CardContent className="p-5">
@@ -200,7 +254,7 @@ export default function DashboardPage() {
                 <Trophy className="h-5 w-5 text-success" />
                 <span className="text-sm font-semibold text-muted">Feitas</span>
               </div>
-              <div className="text-3xl font-extrabold text-foreground">{completedCount}</div>
+              <div className="text-3xl font-extrabold text-foreground">{completedInLanguage}</div>
             </CardContent>
           </Card>
           <Card className="border-border bg-surface">
@@ -209,7 +263,7 @@ export default function DashboardPage() {
                 <Settings className="h-5 w-5 text-muted" />
                 <span className="text-sm font-semibold text-muted">Perfil</span>
               </div>
-              <div className="text-3xl font-extrabold text-foreground">{profile?.role === "admin" ? "Admin" : "Aluno"}</div>
+              <div className="text-3xl font-extrabold text-foreground">{profileRole === "admin" ? "Admin" : "Aluno"}</div>
             </CardContent>
           </Card>
         </div>
@@ -219,7 +273,9 @@ export default function DashboardPage() {
           <Card className="border-border bg-surface">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-base font-bold text-foreground">Seu progresso</span>
+                <span className="text-base font-bold text-foreground">
+                  Seu progresso em {activeLang.label.toLowerCase()}
+                </span>
                 <span className="text-base font-bold text-primary">{progress}%</span>
               </div>
               <Progress value={progress} className="h-3" />
@@ -229,7 +285,14 @@ export default function DashboardPage() {
 
         {/* Lessons */}
         <div className="dash-item mt-8">
-          <h2 className="text-xl font-extrabold text-foreground mb-4">O que estudar hoje?</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 className="text-xl font-extrabold text-foreground">O que estudar hoje?</h2>
+            {!loading && (
+              <span className="text-sm font-semibold text-muted">
+                {totalLessons} {totalLessons === 1 ? "lição" : "lições"} em {activeLang.label.toLowerCase()}
+              </span>
+            )}
+          </div>
           <div className="space-y-3">
             {loading
               ? [...Array(3)].map((_, i) => (
@@ -240,17 +303,19 @@ export default function DashboardPage() {
                     </CardContent>
                   </Card>
                 ))
-              : lessons.length === 0 ? (
+              : languageLessons.length === 0 ? (
                   <div className="text-center py-12">
                     <BookOpen className="h-12 w-12 text-muted mx-auto mb-3" />
                     <p className="text-base text-muted">
-                      {profile?.role === "admin"
-                        ? "Nenhuma lição disponível. Crie uma!"
-                        : "Nenhuma lição atribuída a você ainda. Aguarde o administrador."}
+                      {profileRole === "admin"
+                        ? `Nenhuma lição de ${activeLang.label.toLowerCase()} ainda. Crie a primeira em Gerenciar Lições!`
+                        : `Ainda não há lições publicadas em ${activeLang.label.toLowerCase()}. Escolha outro idioma ou volte em breve.`}
                     </p>
                   </div>
-                ) : lessons.map((lesson) => {
+                ) : languageLessons.map((lesson) => {
                   const isCompleted = completed.has(lesson.id);
+                  const isAssigned = assignedIds.has(lesson.id);
+                  const lessonLang = getLanguage(lesson.language);
                   return (
                     <Link key={lesson.id} href={`/lessons/${lesson.id}`}>
                       <Card className={`border-border bg-surface transition-colors hover:bg-surface-hover ${isCompleted ? "border-success/30" : ""}`}>
@@ -265,13 +330,26 @@ export default function DashboardPage() {
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <h3 className="text-base font-bold text-foreground truncate">
                                 {lesson.title}
                               </h3>
-                              <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 flex-shrink-0 bg-surface-hover border-border">
-                                {lesson.level}
+                              <Badge variant="secondary" className={`text-[11px] font-bold px-2 py-0.5 flex-shrink-0 border ${lessonLang.badgeClass}`}>
+                                {lessonLang.badge}
                               </Badge>
+                              <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 flex-shrink-0 bg-surface-hover border-border">
+                                {getLevelLabel(lesson.level)}
+                              </Badge>
+                              {profileRole !== "admin" && isAssigned && (
+                                <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 flex-shrink-0 bg-primary-light border-primary/20 text-primary">
+                                  Atribuída
+                                </Badge>
+                              )}
+                              {profileRole === "admin" && !lesson.published && (
+                                <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 flex-shrink-0 bg-warning-light border-border text-warning">
+                                  Rascunho
+                                </Badge>
+                              )}
                             </div>
                             {lesson.description && (
                               <p className="text-sm text-muted mt-0.5 truncate">

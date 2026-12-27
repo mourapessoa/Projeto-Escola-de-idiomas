@@ -2,21 +2,23 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, XCircle, Lightbulb } from "lucide-react";
+import { Lightbulb } from "lucide-react";
+import { isAnswerCorrect } from "@/lib/game/engine";
 
 interface Props {
   question: string;
   sentence: string;
   correct: string;
+  accept?: string[];
   hint?: string;
   onAnswer: (correct: boolean) => void;
 }
 
-export default function FillBlank({ question, sentence, correct, hint, onAnswer }: Props) {
+export default function FillBlank({ question, sentence, correct, accept, hint, onAnswer }: Props) {
   const [answer, setAnswer] = useState("");
   const [answered, setAnswered] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const isCorrect = answer.trim().toLowerCase() === correct.toLowerCase();
+  const isCorrect = isAnswerCorrect(answer, correct, accept);
 
   function handleSubmit() {
     if (!answer.trim()) return;

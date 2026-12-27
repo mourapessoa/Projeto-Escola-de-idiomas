@@ -1,45 +1,62 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, XCircle, GripVertical, Shuffle } from "lucide-react";
+import { Lightbulb, Shuffle } from "lucide-react";
 
 interface Props {
   question: string;
   correct: string;
+  tokens?: string[];
+  joinWith?: string;
   hint?: string;
   onAnswer: (correct: boolean) => void;
 }
 
-export default function WordOrder({ question, correct, hint, onAnswer }: Props) {
-  const words = correct.split(" ");
-  const [available, setAvailable] = useState<string[]>(() => [...words].sort(() => Math.random() - 0.5));
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+export default function WordOrder({ question, correct, tokens, joinWith = " ", hint, onAnswer }: Props) {
+  const initialTokens = useMemo(() => {
+    if (tokens && tokens.length > 0) return tokens;
+    return joinWith === "" ? Array.from(correct) : correct.split(/\s+/);
+  }, [tokens, correct, joinWith]);
+
+  const [available, setAvailable] = useState<string[]>(() => shuffle(initialTokens));
   const [placed, setPlaced] = useState<string[]>([]);
   const [answered, setAnswered] = useState(false);
+  const [showHint, setShowHint] = useState(false);
 
-  const isCorrect = placed.join(" ") === correct;
+  const characterMode = joinWith === "";
+  const isCorrect = placed.join(joinWith) === correct;
 
-  function addWord(word: string, idx: number) {
+  function addToken(token: string, idx: number) {
     if (answered) return;
-    setPlaced((p) => [...p, word]);
+    setPlaced((p) => [...p, token]);
     setAvailable((a) => a.filter((_, i) => i !== idx));
   }
 
-  function removeWord(idx: number) {
+  function removeToken(idx: number) {
     if (answered) return;
-    const word = placed[idx];
+    const token = placed[idx];
     setPlaced((p) => p.filter((_, i) => i !== idx));
-    setAvailable((a) => [...a, word]);
+    setAvailable((a) => [...a, token]);
   }
 
-  function shuffle() {
+  function reshuffle() {
     if (answered) return;
-    setAvailable((a) => [...a].sort(() => Math.random() - 0.5));
+    setAvailable((a) => shuffle(a));
   }
 
   function reset() {
     if (answered) return;
-    setAvailable([...words].sort(() => Math.random() - 0.5));
+    setAvailable(shuffle(initialTokens));
     setPlaced([]);
   }
 
@@ -53,7 +70,22 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
     <div className="space-y-4">
       <h2 className="text-xl font-extrabold text-foreground">{question}</h2>
 
-      {/* Placed words area */}
+      {hint && (
+        <div>
+          <button
+            onClick={() => setShowHint(!showHint)}
+            className="flex items-center gap-1.5 text-sm text-muted hover:text-primary transition-colors"
+          >
+            <Lightbulb className="h-4 w-4" />
+            {showHint ? "Ocultar dica" : "Precisa de uma dica?"}
+          </button>
+          {showHint && !answered && (
+            <p className="mt-2 text-sm text-muted bg-surface rounded-lg p-3 border border-border">{hint}</p>
+          )}
+        </div>
+      )}
+
+      {/* Placed tokens area */}
       <div className={`min-h-[60px] bg-surface border-2 border-dashed rounded-xl p-4 flex flex-wrap gap-2 items-center transition-colors ${
         answered
           ? isCorrect
@@ -64,30 +96,34 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
             : "border-border"
       }`}>
         {placed.length === 0 && (
-          <p className="text-base text-muted">Toque nas palavras para montar a frase...</p>
+          <p className="text-base text-muted">
+            {characterMode
+              ? "Toque nos caracteres para montar a frase..."
+              : "Toque nas palavras para montar a frase..."}
+          </p>
         )}
-        {placed.map((word, i) => (
+        {placed.map((token, i) => (
           <button
             key={`placed-${i}`}
-            onClick={() => removeWord(i)}
+            onClick={() => removeToken(i)}
             disabled={answered}
             className="px-4 py-2 rounded-lg bg-primary text-white text-base font-bold hover:bg-primary-hover transition-colors disabled:cursor-default"
           >
-            {word}
+            {token}
           </button>
         ))}
       </div>
 
-      {/* Available words */}
+      {/* Available tokens */}
       <div className="flex flex-wrap gap-2">
-        {available.map((word, i) => (
+        {available.map((token, i) => (
           <button
             key={`avail-${i}`}
-            onClick={() => addWord(word, i)}
+            onClick={() => addToken(token, i)}
             disabled={answered}
             className="px-4 py-2 rounded-lg bg-background border border-border text-foreground text-base font-bold hover:border-primary/50 hover:bg-primary-light transition-all disabled:cursor-default"
           >
-            {word}
+            {token}
           </button>
         ))}
       </div>
@@ -96,7 +132,7 @@ export default function WordOrder({ question, correct, hint, onAnswer }: Props) 
       <div className="flex gap-3">
         <Button
           variant="outline"
-          onClick={shuffle}
+          onClick={reshuffle}
           disabled={answered || available.length === 0}
           className="h-10 px-4 text-sm border-border"
         >

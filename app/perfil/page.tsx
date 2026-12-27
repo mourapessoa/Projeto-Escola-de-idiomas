@@ -21,11 +21,17 @@ import {
   Edit2,
   Save,
   Loader2,
+  Globe,
 } from "lucide-react";
 import type { LessonProgress } from "@/types/database";
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_LIST,
+  getLanguage,
+} from "@/lib/languages";
 
 export default function ProfilePage() {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, updateLearningLanguage } = useAuth();
   const [progress, setProgress] = useState<LessonProgress[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -214,6 +220,56 @@ export default function ProfilePage() {
                   Membro desde{" "}
                   {profile?.created_at ? formatDate(profile.created_at) : "—"}
                 </span>
+              </div>
+              <div className="flex items-start gap-3 text-sm text-muted-foreground">
+                <Globe className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <div className="flex-1">
+                  <p>
+                    Idioma em estudo:{" "}
+                    <span className="font-semibold text-foreground">
+                      {getLanguage(profile?.learning_language).label}
+                    </span>{" "}
+                    <span className="text-xs">
+                      ({getLanguage(profile?.learning_language).nativeLabel})
+                    </span>
+                  </p>
+                  <div
+                    className="flex flex-wrap gap-2 mt-2"
+                    role="group"
+                    aria-label="Escolher idioma em estudo"
+                  >
+                    {LANGUAGE_LIST.map((lang) => {
+                      const active =
+                        (profile?.learning_language ?? DEFAULT_LANGUAGE) === lang.code;
+                      return (
+                        <button
+                          key={lang.code}
+                          type="button"
+                          aria-pressed={active}
+                          title={lang.nativeLabel}
+                          onClick={() => {
+                            if (!active) updateLearningLanguage(lang.code);
+                          }}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-all ${
+                            active
+                              ? "border-primary bg-primary-light text-foreground"
+                              : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                          }`}
+                        >
+                          <span
+                            className={`h-5 min-w-7 px-1 rounded border text-[10px] font-extrabold flex items-center justify-center ${lang.badgeClass}`}
+                          >
+                            {lang.badge}
+                          </span>
+                          {lang.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    O idioma escolhido define as lições sugeridas no dashboard e o vocabulário em destaque.
+                  </p>
+                </div>
               </div>
             </div>
           </CardContent>

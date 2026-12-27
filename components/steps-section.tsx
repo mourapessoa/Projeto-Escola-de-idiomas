@@ -10,12 +10,12 @@ const steps = [
   {
     number: "1",
     title: "Crie sua conta",
-    description: "Leva menos de um minuto. É grátis.",
+    description: "Escolha entre inglês, espanhol, francês ou mandarim. Leva menos de um minuto e é grátis.",
   },
   {
     number: "2",
     title: "Escolha por onde começar",
-    description: "Lições para iniciante, intermediário e avançado.",
+    description: "Lições para iniciante, intermediário e avançado, sempre a partir do português.",
   },
   {
     number: "3",

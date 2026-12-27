@@ -12,22 +12,44 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Lesson, LessonLevel, ContentBlock } from "@/types/database";
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_LIST,
+  LEVEL_LABELS,
+  getLanguage,
+  type LanguageCode,
+} from "@/lib/languages";
+
+type LanguageFilter = LanguageCode | "all";
 
 interface VocabularyItem {
   word: string;
   meaning: string;
   example?: string;
+  romanization?: string;
+  language: LanguageCode;
   lessonTitle: string;
   lessonLevel: LessonLevel;
 }
 
+const pillBase =
+  "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-all";
+const pillActive = "border-primary bg-primary-light text-foreground";
+const pillInactive =
+  "border-border bg-background text-muted hover:border-primary/40 hover:text-foreground";
+
 export default function VocabularioPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<string>("all");
+  // null = usa o idioma preferido do perfil (definido no cadastro/dashboard)
+  const [languageFilter, setLanguageFilter] = useState<LanguageFilter | null>(null);
   const [studyMode, setStudyMode] = useState(false);
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
+
+  const effectiveLanguage: LanguageFilter =
+    languageFilter ?? profile?.learning_language ?? DEFAULT_LANGUAGE;
 
   useEffect(() => {
     const fetchLessons = async () => {
@@ -61,6 +83,8 @@ export default function VocabularioPage() {
               word: item.word,
               meaning: item.meaning,
               example: item.example,
+              romanization: item.romanization,
+              language: lesson.language ?? DEFAULT_LANGUAGE,
               lessonTitle: lesson.title,
               lessonLevel: lesson.level,
             });
@@ -72,17 +96,35 @@ export default function VocabularioPage() {
     return items;
   }, [lessons]);
 
+  const countsByLanguage = useMemo(() => {
+    const counts: Partial<Record<LanguageCode, number>> = {};
+    const seen: Record<string, Set<string>> = {};
+    for (const item of vocabularyItems) {
+      const set = (seen[item.language] ??= new Set());
+      set.add(item.word);
+    }
+    for (const [code, words] of Object.entries(seen)) {
+      counts[code as LanguageCode] = words.size;
+    }
+    return counts;
+  }, [vocabularyItems]);
+
+  const languageItems = useMemo(() => {
+    if (effectiveLanguage === "all") return vocabularyItems;
+    return vocabularyItems.filter((item) => item.language === effectiveLanguage);
+  }, [vocabularyItems, effectiveLanguage]);
+
   const filteredItems = useMemo(() => {
-    if (activeFilter === "all") return vocabularyItems;
-    return vocabularyItems.filter(
+    if (activeFilter === "all") return languageItems;
+    return languageItems.filter(
       (item) => item.lessonLevel === activeFilter
     );
-  }, [vocabularyItems, activeFilter]);
+  }, [languageItems, activeFilter]);
 
   const uniqueCount = useMemo(() => {
-    const words = new Set(vocabularyItems.map((item) => item.word));
+    const words = new Set(languageItems.map((item) => item.word));
     return words.size;
-  }, [vocabularyItems]);
+  }, [languageItems]);
 
   const handleNextCard = useCallback(() => {
     setCurrentCardIndex((prev) =>
@@ -104,7 +146,7 @@ export default function VocabularioPage() {
     // Reinicia o cartão atual quando o filtro muda
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentCardIndex(0);
-  }, [activeFilter]);
+  }, [activeFilter, effectiveLanguage]);
 
   if (authLoading || loading) {
     return (
@@ -123,11 +165,7 @@ export default function VocabularioPage() {
     );
   }
 
-  const levelLabels: Record<string, string> = {
-    beginner: "Iniciante",
-    intermediate: "Intermediário",
-    advanced: "Avançado",
-  };
+  const levelLabels: Record<string, string> = LEVEL_LABELS;
 
   const levelColors: Record<string, string> = {
     beginner: "bg-accent-light text-accent-foreground",
@@ -150,9 +188,50 @@ export default function VocabularioPage() {
                 Vocabulário
               </h1>
               <p className="text-sm text-muted-foreground">
-                {uniqueCount} palavras aprendidas nas lições
+                {uniqueCount} {uniqueCount === 1 ? "palavra" : "palavras"}{" "}
+                {effectiveLanguage === "all"
+                  ? "no vocabulário"
+                  : `em ${getLanguage(effectiveLanguage).label.toLowerCase()}`}
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Language filter */}
+        <div className="mb-5">
+          <p className="text-sm font-semibold text-muted-foreground mb-2">Idioma</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por idioma">
+            <button
+              type="button"
+              aria-pressed={effectiveLanguage === "all"}
+              onClick={() => setLanguageFilter("all")}
+              className={`${pillBase} ${effectiveLanguage === "all" ? pillActive : pillInactive}`}
+            >
+              Todos
+            </button>
+            {LANGUAGE_LIST.map((lang) => {
+              const active = effectiveLanguage === lang.code;
+              return (
+                <button
+                  key={lang.code}
+                  type="button"
+                  aria-pressed={active}
+                  title={lang.nativeLabel}
+                  onClick={() => setLanguageFilter(lang.code)}
+                  className={`${pillBase} ${active ? pillActive : pillInactive}`}
+                >
+                  <span
+                    className={`h-5 min-w-7 px-1 rounded border text-[10px] font-extrabold flex items-center justify-center ${lang.badgeClass}`}
+                  >
+                    {lang.badge}
+                  </span>
+                  {lang.label}
+                  <span className="text-xs font-semibold opacity-70">
+                    {countsByLanguage[lang.code] ?? 0}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -300,26 +379,38 @@ function GridView({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {items.map((item, index) => (
-        <div key={index} className="space-y-2">
-          <VocabularyCard
-            word={item.word}
-            meaning={item.meaning}
-            example={item.example}
-          />
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs text-muted-foreground truncate">
-              {item.lessonTitle}
-            </span>
-            <Badge
-              variant="secondary"
-              className={levelColors[item.lessonLevel]}
-            >
-              {levelLabels[item.lessonLevel]}
-            </Badge>
+      {items.map((item, index) => {
+        const lang = getLanguage(item.language);
+        return (
+          <div key={index} className="space-y-2">
+            <VocabularyCard
+              word={item.word}
+              meaning={item.meaning}
+              example={item.example}
+              romanization={item.romanization}
+            />
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="text-xs text-muted-foreground truncate">
+                {item.lessonTitle}
+              </span>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <Badge
+                  variant="secondary"
+                  className={`text-[10px] font-bold px-1.5 border ${lang.badgeClass}`}
+                >
+                  {lang.badge}
+                </Badge>
+                <Badge
+                  variant="secondary"
+                  className={levelColors[item.lessonLevel]}
+                >
+                  {levelLabels[item.lessonLevel]}
+                </Badge>
+              </div>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -368,15 +459,22 @@ function StudyModeView({
           word={currentItem.word}
           meaning={currentItem.meaning}
           example={currentItem.example}
+          romanization={currentItem.romanization}
           className="min-h-[220px]"
         />
       </div>
 
       {/* Lesson info */}
-      <div className="text-center">
+      <div className="flex items-center gap-2 text-center">
         <span className="text-sm text-muted-foreground">
           Lição: {currentItem.lessonTitle}
         </span>
+        <Badge
+          variant="secondary"
+          className={`text-[10px] font-bold px-1.5 border ${getLanguage(currentItem.language).badgeClass}`}
+        >
+          {getLanguage(currentItem.language).badge}
+        </Badge>
       </div>
 
       {/* Navigation */}
