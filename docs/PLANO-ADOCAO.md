@@ -8,7 +8,7 @@ O Idiomas Nações tem três diferenciais que os concorrentes não têm juntos:
 
 1. **Grátis de verdade** — sem paywall, sem plano premium, sem anúncios e sem limite de lições.
 2. **Código aberto (MIT)** — qualquer pessoa pode usar, estudar o código, adaptar para a própria escola/turma e hospedar a sua versão.
-3. **Feito para quem estuda, não para vender curso** — lições curtas, práticas e com foco em inglês do dia a dia, em português.
+3. **Feito para quem estuda, não para vender curso** — lições curtas e práticas de inglês, espanhol, francês e mandarim, sempre ensinadas a partir do português.
 
 O plano se organiza em **5 fases**, da fundação técnica à sustentabilidade, com métricas claras e um checklist de lançamento. As fases podem rodar em paralelo, mas a ordem sugerida reduz retrabalho.
 
@@ -17,7 +17,7 @@ O plano se organiza em **5 fases**, da fundação técnica à sustentabilidade, 
 ## 2. Proposta de valor e posicionamento
 
 **Frase de posicionamento:**
-> *"Aprenda inglês todos os dias, de graça, com lições de 15 minutos — e ajude a manter tudo aberto para todo mundo."*
+> *"Aprenda inglês, espanhol, francês ou mandarim todos os dias, de graça, com lições de 15 minutos — e ajude a manter tudo aberto para todo mundo."*
 
 **Para quem é:**
 
@@ -39,7 +39,7 @@ O plano se organiza em **5 fases**, da fundação técnica à sustentabilidade, 
 
 Objetivo: qualquer pessoa consegue clonar, rodar e confiar no projeto em menos de 10 minutos.
 
-- [ ] Recriar/reativar o projeto Supabase e aplicar todas as migrações, incluindo a de segurança (`20261227000000_security_and_profile_trigger.sql`)
+- [ ] Recriar/reativar o projeto Supabase e aplicar todas as migrações, incluindo a de segurança (`20261227000000_security_and_profile_trigger.sql`) e a de idiomas (`20261228000000_add_languages.sql`)
 - [ ] Configurar o deploy (Vercel) com as variáveis de ambiente e um projeto Supabase próprio
 - [ ] Ter uma **demonstração pública** funcionando (ex.: `demo.seudominio.com`) com dados de exemplo e uma conta demo somente leitura
 - [ ] Adicionar CI no GitHub Actions: `npm run lint`, `npx tsc --noEmit`, `npm run build`
@@ -57,7 +57,7 @@ Objetivo: o aluno cria conta, conclui a primeira lição no mesmo dia e volta na
 
 - [ ] **Onboarding em 3 passos**: objetivo (viagem, trabalho, estudos, curiosidade) → teste de nivelamento de 5 perguntas → primeira lição sugerida
 - [ ] **Lição de demonstração sem login** na landing page (1 exercício de cada tipo) para o visitante sentir o produto antes de cadastrar
-- [ ] **Mais conteúdo**: 20–30 lições (A1 → B1) e vocabulário temático (viagem, trabalho, comida, casa, dia a dia)
+- [ ] **Mais conteúdo**: 20–30 lições por idioma (A1 → B1) e vocabulário temático (viagem, trabalho, comida, casa, dia a dia) com revisão de falantes nativos
 - [ ] **Revisão espaçada** de vocabulário: o que o aluno errou volta nos próximos dias
 - [ ] **Feedback explicativo** quando o aluno erra ("*I wake up at 7 AM* — use *at* com horários")
 - [ ] **Lembretes leves**: e-mail semanal de progresso e/ou notificação via PWA (com opção de desativar)
@@ -76,7 +76,7 @@ Objetivo: transformar usuários em colaboradores.
 
 - [ ] Habilitar **GitHub Discussions** para dúvidas, sugestões e mostrar seu progresso
 - [ ] Marcar 10–15 issues com `good first issue` e `help wanted`
-- [ ] **Guia de criação de lições**: formato JSON explicado passo a passo no README/docs
+- [ ] **Guia de criação de lições**: formato JSON explicado passo a passo no README/docs (base inicial em `docs/PLANO-IDIOMAS.md`)
 - [ ] **Revisão aberta de conteúdo**: toda lição nova passa por um PR com revisão de outra pessoa
 - [ ] **Programa de tradução** da interface via PRs (seção no CONTRIBUTING)
 - [ ] Crédito a contribuidores no README e nas notas de release
@@ -93,8 +93,8 @@ Objetivo: colocar o projeto na frente de quem quer estudar idiomas — sem gasta
 
 - [ ] README com GIF de 15 s, prints e link da demo
 - [ ] Página pública de lição/vocabulário para SEO (ex.: `/vocabulario/viagem` com traduções e exemplos)
-- [ ] 2–3 artigos no blog: "Como estudar inglês 15 min por dia", "Por que abrimos o código do nosso curso", "Lições de inglês para viagem"
-- [ ] GitHub: descrição, topics (`language-learning`, `nextjs`, `supabase`, `open-source`, `education`, `english-learning`), release `v0.1.0`
+- [ ] 2–3 artigos no blog: "Como estudar idiomas 15 min por dia", "Por que abrimos o código do nosso curso", "Lições de espanhol para viagem"
+- [ ] GitHub: descrição, topics (`language-learning`, `nextjs`, `supabase`, `open-source`, `education`, `english-learning`, `spanish-learning`, `french-learning`, `mandarin-learning`), release `v0.1.0`
 - [ ] Pedir feedback a 20–30 pessoas próximas antes de divulgar
 
 **Canais (em ordem de custo-benefício):**
@@ -103,7 +103,7 @@ Objetivo: colocar o projeto na frente de quem quer estudar idiomas — sem gasta
 | --- | --- | --- |
 | Product Hunt | Lançamento com demo + print + história "open source e grátis" | Devs, early adopters |
 | Show HN / Hacker News | Post "Show HN: Free open-source language learning platform" (em inglês) | Devs do mundo todo |
-| Reddit | `r/Idiomas`, `r/EnglishLearning`, `r/InternetIsBeautiful`, `r/opensource` (respeitando as regras de cada sub) | Estudantes e devs |
+| Reddit | `r/Idiomas`, `r/EnglishLearning`, `r/SpanishLearning`, `r/FrenchLearning`, `r/ChineseLanguage`, `r/InternetIsBeautiful`, `r/opensource` (respeitando as regras de cada sub) | Estudantes e devs |
 | LinkedIn | Post do mantenedor + convite a professores | Profissionais e educadores |
 | TikTok / Reels / Shorts | Série "aprenda 1 frase por dia" com o link na bio | Estudantes jovens |
 | Universidades e escolas | Cartaz/convite para professores usarem turmas e alunos como voluntários | Turmas inteiras |
@@ -148,7 +148,7 @@ Objetivo: manter o projeto vivo, gratuito e independente.
 | Vazamento de dados de alunos | RLS em todas as tabelas + revisão da migração de segurança + nunca commitar chaves + gitleaks na CI |
 | Projeto "encostado" por falta de tempo do mantenedor | Documentação de setup, CI verde, issues pequenas e convite ativo a co-mantenedores |
 | Custo de infraestrutura | Free tier do Supabase/Vercel nos primeiros meses; medir uso; doações só quando necessário |
-| Conteúdo raso ou com erros de inglês | Revisão por pares antes de publicar lições; professor revisor no comitê |
+| Conteúdo raso ou com erros nos idiomas | Revisão por pares antes de publicar lições; falantes nativos ou professores revisores no comitê; pinyin e tons revisados em especial |
 | Promessas de marketing virarem problema | Comunicação honesta: sem números inventados, sem promessa de fluência |
 | LGPD / privacidade | Coletar o mínimo (nome, e-mail, progresso), política de privacidade clara, opção de excluir a conta |
 | Plágio de conteúdo de terceiros | Lições próprias ou com licença compatível; citar fontes |
@@ -178,12 +178,12 @@ Objetivo: manter o projeto vivo, gratuito e independente.
 
 ## 7. Próximos 10 passos (comece por aqui)
 
-1. Recriar o projeto Supabase e rodar as 4 migrações + seed
+1. Recriar o projeto Supabase e rodar as 5 migrações + seed
 2. Fazer deploy da versão limpa e configurar um domínio próprio (se quiser)
-3. Adicionar CI (lint, tipos, build) no GitHub Actions
+3. Adicionar CI (testes, lint, tipos, build) no GitHub Actions
 4. Gravar um GIF de 15 s e colocar no topo do README
 5. Criar uma lição de demonstração pública sem login
-6. Escrever o guia de criação de lições (formato JSON)
+6. Divulgar o guia de criação de lições (`docs/PLANO-IDIOMAS.md`) e abrir issues de conteúdo para os 4 idiomas
 7. Abrir 10 `good first issues`
 8. Convidar 10–20 pessoas para testar e dar feedback antes de divulgar
 9. Publicar no Product Hunt / Show HN / Reddit conforme o calendário da Fase 3
